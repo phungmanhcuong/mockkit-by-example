@@ -1,0 +1,4 @@
+{
+  "description": "All that `tax` needs: one variable.",
+  "env": {"TAX_PERCENT": "{\"SG\": 9}"}
+}

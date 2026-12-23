@@ -6,8 +6,8 @@ import boto3
 import pytest
 import returns_roles
 from botocore.exceptions import ClientError
-from conftest import ID
 from mockkit import sources
+from returns_world import ID
 
 from returns import decide, figures, partner, restock, scan, tell
 

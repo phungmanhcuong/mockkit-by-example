@@ -1,0 +1,13 @@
+{
+  "description": "The world of world.json, but `audit` takes no event. The stubs of this file are asked first.",
+  "include": "world.json",
+  "aws": [
+    {
+      "service": "lambda",
+      "operation": "Invoke",
+      "match": {"FunctionName": "audit"},
+      "error": {"code": "TooManyRequestsException", "status": 429, "message": "Rate Exceeded."},
+      "times": 3
+    }
+  ]
+}

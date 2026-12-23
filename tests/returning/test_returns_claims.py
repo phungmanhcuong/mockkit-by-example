@@ -6,8 +6,8 @@ from urllib.parse import parse_qs, urlsplit
 import boto3
 import pytest
 import returns_roles
-from conftest import ID
 from mockkit import sources
+from returns_world import ID
 
 from returns import claims as api
 
