@@ -6,8 +6,8 @@ import pytest
 import returns_roles
 import roles
 from botocore.exceptions import ClientError
-from conftest import ID
 from mockkit import sources
+from returns_world import ID
 from test_returns_claims import approve, ask
 from test_returns_services import JOB, count, finished, handed_over, returned, upload
 

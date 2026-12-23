@@ -5,8 +5,8 @@ import json
 
 import pytest
 import returns_roles
-from conftest import ID, staff
 from mockkit import sources
+from returns_world import ID
 
 from returns import payment, webhook
 
@@ -125,7 +125,7 @@ def test_a_changed_body_breaks_the_signature(mockkit, claims, kms):
     import hashlib
     import hmac
 
-    from conftest import KEY
+    from returns_world import KEY
 
     claims(status="REFUNDING", attempt=1, token="token-1")
     at = int(mockkit.clock.now().timestamp())
@@ -183,7 +183,7 @@ def test_a_refund_that_is_only_begun_is_no_result(claims, provider_calls):
     ],
     ids=["after-the-undo", "of-an-old-attempt", "the-opposite-of-before", "unknown-claim"],
 )
-def test_a_result_that_fits_nothing_goes_to_the_staff(claims, provider_calls, claim):
+def test_a_result_that_fits_nothing_goes_to_the_staff(claims, provider_calls, claim, staff):
     """Money may have moved. The provider gets its 204, a person gets a message, the claim stays as it is."""
     before = claims(**claim) if claim else None
     assert provider_calls("paid") == 204
@@ -192,7 +192,7 @@ def test_a_result_that_fits_nothing_goes_to_the_staff(claims, provider_calls, cl
 
 
 @theirs
-def test_the_same_result_again_after_the_end_is_no_news(claims, provider_calls):
+def test_the_same_result_again_after_the_end_is_no_news(claims, provider_calls, staff):
     claims(status="CLOSED", attempt=1, token="token-1", refund="paid")
     assert provider_calls("paid") == 204
     assert staff() == []

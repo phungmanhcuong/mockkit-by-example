@@ -11,19 +11,23 @@ import boto3
 import pytest
 from machine import Machine, aws_error
 from mockkit import sources
+from returns_world import ID, KEY
 
 from returns import partner, payment, refund, restock, tell, undo, webhook
 
-ID = "0bf2d7f1-d9f7-5fe0-b3a2-b6610e1e7a89"
-KEY = b"agreed with the provider"
 
-
+@pytest.fixture
 def staff():
-    """What waits in the queue of the staff."""
-    sqs = boto3.client("sqs")
-    url = sqs.get_queue_url(QueueName="staff")["QueueUrl"]
-    found = sqs.receive_message(QueueUrl=url, MaxNumberOfMessages=10).get("Messages", [])
-    return [json.loads(m["Body"]) for m in found]
+    """`staff()`: what waits in the queue of the staff. Not in a module of its own: mockkit takes calls from
+    other files for those of the code, which has no right to read this queue."""
+
+    def waiting():
+        sqs = boto3.client("sqs")
+        url = sqs.get_queue_url(QueueName="staff")["QueueUrl"]
+        found = sqs.receive_message(QueueUrl=url, MaxNumberOfMessages=10).get("Messages", [])
+        return [json.loads(m["Body"]) for m in found]
+
+    return waiting
 
 
 @pytest.fixture(autouse=True)

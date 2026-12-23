@@ -7,6 +7,7 @@
     E  mail      from the bucket        -> mail to the bookkeeping
 
 moto keeps the table, queue, bus and bucket. `story.on` says which function listens where, as terraform/ does.
+Every function runs with its own role: with one for all, a permission that one lacks could come from another.
 """
 
 import json
@@ -21,7 +22,7 @@ from orders import announce, api, invoice, mail, worker
 
 SHIPPED = json.loads((Path(__file__).parents[1] / "terraform/events/order-shipped.json").read_text())
 CHAIN = {
-    "policy": roles.policy("api", "worker", "announce", "invoice", "mail"),
+    "policy": roles.policy("api"),  # for A, which the tests call; B to E bring their own
     "moto": ["events"],
 }
 ASYNCHRONOUS = {"retries": 2, "on_failure": "failures", "timeout": 30}
@@ -34,8 +35,13 @@ pytestmark = [
 @pytest.fixture
 def chain(story, chain_to_d):
     """A to E."""
-    story.on("s3:documents", "E: the invoice is mailed", mail.handler, function_name="mail", **ASYNCHRONOUS)
+    mails(story, roles.policy("mail"))
     return story
+
+
+def mails(story, role):
+    options = {"function_name": "mail", "policy": role, **ASYNCHRONOUS}
+    story.on("s3:documents", "E: the invoice is mailed", mail.handler, **options)
 
 
 @pytest.fixture
@@ -47,6 +53,7 @@ def chain_to_d(story, mockkit):
         "ship",
         "B: the worker ships the order",
         worker.handler,
+        policy=roles.policy("worker"),
         batch_size=5,
         report_batch_item_failures=True,
         visibility_timeout=540,
@@ -56,6 +63,7 @@ def chain_to_d(story, mockkit):
         "dynamodb:orders",
         "C: the change is announced",
         announce.handler,
+        policy=roles.policy("announce"),
         batch_size=10,
         report_batch_item_failures=True,
         bisect_on_error=True,
@@ -67,6 +75,7 @@ def chain_to_d(story, mockkit):
         "D: the invoice is written",
         invoice.handler,
         function_name="invoice",
+        policy=roles.policy("invoice"),
         **ASYNCHRONOUS,
     )
     return story
@@ -99,16 +108,16 @@ def documents():
 # --- the smallest chain
 
 
-@pytest.mark.mockkit(weather="calm", policy=roles.policy("api", "worker", "announce"))
+@pytest.mark.mockkit(weather="calm")
 def test_a_starts_b_starts_c(story, mockkit):
     """A -> B -> C: an order, its shipping, the news about it."""
     story.given("the carrier sells label L-77", stub="chain/carrier_sells_L77")
     mockkit.rule("everything", {"source": ["orders"]}, "lambda:listener", bus="orders")
     news = []
-    story.on("ship", "B: the worker ships the order", worker.handler, report_batch_item_failures=True)
-    story.on(
-        "dynamodb:orders", "C: the change is announced", announce.handler, report_batch_item_failures=True
-    )
+    batch = {"report_batch_item_failures": True}
+    b, c = roles.policy("worker"), roles.policy("announce")
+    story.on("ship", "B: the worker ships the order", worker.handler, policy=b, **batch)
+    story.on("dynamodb:orders", "C: the change is announced", announce.handler, policy=c, **batch)
     story.on(
         "events:orders", "a listener", lambda event, context: news.append(event), function_name="listener"
     )
@@ -226,6 +235,17 @@ def test_a_link_whose_role_misses_a_permission(chain_to_d, mockkit):
         (note,) = map(json.loads, chain_to_d.dead_letters("failures"))
         assert "not authorized to perform: s3:PutObject" in note["responsePayload"]["errorMessage"]
         assert documents() == {}
+
+
+def test_a_link_cannot_borrow_a_permission(chain_to_d, mockkit):
+    """E lacks `UpdateItem`, B has it. With one role for all, nobody would notice before AWS does."""
+    mails(chain_to_d, roles.change(roles.policy("mail"), "dynamodb:UpdateItem"))
+    chain_to_d.given("the carrier sells label L-77", stub="chain/carrier_sells_L77")
+    chain_to_d.when("A: Ann orders 2 kettles", mockkit.invoke, api.handler, order())
+    with chain_to_d.then("the note names the role and what it lacks"):
+        (note,) = map(json.loads, chain_to_d.dead_letters("failures"))
+        error = note["responsePayload"]["errorMessage"]
+        assert "mockkit-role/mail is not authorized to perform: dynamodb:UpdateItem" in error
 
 
 def test_a_link_that_fails_once_does_not_break_the_chain(chain, mockkit):

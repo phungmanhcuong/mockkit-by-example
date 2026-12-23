@@ -8,7 +8,7 @@ dependencies = ["boto3>=1.40", "urllib3>=2"]
 
 [dependency-groups]
 dev = [
-    "mockkit[moto] @ git+https://github.com/phungmanhcuong/mockkit@abaf744441a351ddc212f303bc52c36bf770445f",
+    "mockkit[moto] @ git+https://github.com/phungmanhcuong/mockkit@c310a4d4182950375b213b6c5683c70cf7bd9da1",
     "mypy>=1.18",
     "pytest>=9",
     "pytest-cov>=7",
@@ -27,7 +27,7 @@ filterwarnings = ["error", "ignore::DeprecationWarning:botocore.*", "ignore::Dep
 mockkit_offline = true
 
 [tool.coverage.run]
-source = ["orders", "returns"]
+source = ["orders", "quotes", "returns"]
 branch = true
 
 [tool.coverage.report]

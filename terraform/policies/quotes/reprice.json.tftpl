@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Quotes", "Effect": "Allow", "Action": "dynamodb:Scan", "Resource": "${quotes_arn}"},
+    {"Sid": "Price", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": ["${discount_arn}", "${tax_live_arn}"]},
+    {"Sid": "Record", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": "${audit_arn}"},
+    {"Sid": "TheRest", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": "${reprice_arn}"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}
