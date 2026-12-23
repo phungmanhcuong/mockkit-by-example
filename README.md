@@ -172,3 +172,7 @@ Nothing is deployed now, and the pipeline does not touch AWS until these steps a
 On 2026-12-23 the Terraform of the order flow (without returns) was applied to a real account (us-east-1), the chain was run and compared with the tests,
 and everything was deleted again. That was done by hand; the `plan` and `deploy` jobs have not run yet. The orders table is
 protected against deletion: turn that off first if you want to destroy everything.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the checks. Security: [SECURITY.md](SECURITY.md).
