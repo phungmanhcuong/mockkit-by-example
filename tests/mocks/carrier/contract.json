@@ -1,0 +1,32 @@
+{
+  "description": "The contract checks the stub when the file loads, and every request it answers.",
+  "openapi": "../../specs/carrier.yaml",
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 201,
+      "template": true,
+      "json": {
+        "label": "L-{{json.order_id}}-{{json.qty}}"
+      }
+    }
+  ]
+}

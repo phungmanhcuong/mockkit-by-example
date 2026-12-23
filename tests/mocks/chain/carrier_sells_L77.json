@@ -1,0 +1,19 @@
+{
+  "description": "One label. A second request for it would find no stub.",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "match": {
+        "headers": {
+          "authorization": "Bearer t-1"
+        }
+      },
+      "status": 201,
+      "json": {
+        "label": "L-77"
+      },
+      "times": 1
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "description": "One refusal that boto3 does not retry; moto takes the rest.",
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "times": 1,
+      "error": {
+        "code": "TransactionCanceledException",
+        "message": "Transaction cancelled [None, TransactionConflict]",
+        "extra": {
+          "CancellationReasons": [
+            {
+              "Code": "None"
+            },
+            {
+              "Code": "TransactionConflict"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

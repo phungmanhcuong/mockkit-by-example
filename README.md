@@ -1,0 +1,174 @@
+# mockkit by example
+
+352 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
+an AWS account and without a network. New here? Start with `test_a_starts_b_starts_c` in `tests/test_chain.py`.
+
+The project is a small order service: an HTTP API takes orders, and a chain of functions ships, announces, invoices and
+mails them. A second flow takes goods back and refunds them.
+
+```mermaid
+flowchart LR
+  C[Client] -->|"POST /orders, GET /orders/{id}"| G[API Gateway<br>HTTP API, IAM auth]
+  G --> A[Lambda api]
+  A -->|save, read| D[(DynamoDB<br>orders)]
+  A -->|order_id| Q[SQS ship]
+  Q -->|up to 5| W[Lambda worker]
+  Q -.->|after 5 tries| X[SQS ship-dead] -.-> AL[Alarm]
+  W -->|read, finish| D
+  W -->|token| P[SSM parameter]
+  W -->|buy a label| E[Carrier's web API]
+  D -->|stream| N[Lambda announce]
+  N -->|OrderShipped| B{{Event bus}}
+  B -->|rule| I[Lambda invoice]
+  I -->|invoices/ID.json| S[(S3 documents)]
+  S -->|notification| M[Lambda mail]
+  M --> SES[SES]
+  T([every night]) --> R[Lambda report] -->|reports/DATE.json| S
+  N & I & M & R -.->|after all tries| F[SQS failures] -.-> AL
+```
+
+| Folder | Holds |
+|---|---|
+| `src/orders` | Six Lambda handlers (`api`, `worker`, `announce`, `invoice`, `mail`, `report`), the table (`store.py`), the carrier's API (`carrier.py`) |
+| `src/returns` | Eleven Lambda handlers of the return flow, its rules (`rules.py`) and the payment provider's API (`payment.py`) |
+| `tests` | The tests; `tests/mocks` has one JSON file per test with what AWS and the carrier answer. `tests/returning` has those of the return flow |
+| `terraform` | All AWS resources; `terraform/policies` has the IAM policy of each function |
+| `.gitlab-ci.yml` | Checks on every merge request; plan and deploy only after you set them up |
+
+## Run the checks
+
+Needs [uv](https://docs.astral.sh/uv/) and git.
+
+```bash
+uv sync
+uv run pytest --cov
+uv run pytest --mockkit-weather=rough     # AWS on a bad day: messages twice, throttling, stale reads
+uv run ruff check . && uv run mypy
+cd terraform && terraform init -backend=false && terraform validate
+```
+
+## How the tests use mockkit
+
+### A starts B starts C
+
+`tests/test_chain.py` calls only the first function. mockkit takes each message, stream record, event and
+notification that comes out, and runs the next function with it:
+
+```text
+A api -> SQS -> B worker -> table stream -> C announce -> event bus -> D invoice -> S3 -> E mail
+```
+
+| Test | Shows |
+|---|---|
+| `test_a_starts_b_starts_c` | The smallest chain. Start here |
+| `test_one_order_runs_through_all_five_links` | The whole chain, with messages late, at once and twice |
+| `test_the_links_run_in_this_order` | `in_order` over AWS calls and web calls of all functions |
+| `test_two_orders_do_not_mix` | Two orders in one run, with labels made from each request |
+| `test_a_refused_order_goes_no_further_than_the_news` | A chain that ends early on purpose: `story.dropped` |
+| `test_a_link_that_keeps_failing_leaves_a_note` | Three tries, then the failure record in a queue |
+| `test_a_link_that_fails_once_does_not_break_the_chain` | An outage, and `mockkit.clock` to let nine minutes pass |
+| `test_a_link_whose_role_misses_a_permission` | D may not write to the bucket: where the chain stops, and what the failure note says |
+| `test_the_last_link_tries_again_and_mails_once` | A retry of the last function without a second mail |
+| `test_step_by_step` | `delivery = "manual"`: what the world looks like between two links |
+| `test_the_chain_in_bad_weather` | Eight kinds of bad AWS weather, the same result |
+
+### A role with enough permissions, or one too few
+
+`tests/test_permissions.py` runs each function as its own IAM role. The roles are the policy files Terraform deploys.
+
+| Test | Shows |
+|---|---|
+| `test_the_role_is_enough` | Each function does its whole work with its role |
+| `test_no_permission_is_there_for_nothing` | Each permission is taken away in turn, and the work must fail. A permission nobody needs fails the test too |
+| `test_the_right_action_on_the_wrong_folder` | The action is allowed, but on another resource |
+| `test_a_deny_wins_over_an_allow` | An explicit `Deny` |
+| `test_the_role_cannot_do_the_work_of_another` | `mockkit.as_role()`: one call as the role, without a function |
+| `test_an_order_is_saved_though_the_api_may_not_send` and the two after it | What a missing permission leaves behind |
+
+`roles.change(role, action)` makes a role without one permission; `roles.change(role, action, resource)` moves it.
+mockkit does not check who may assume a role, conditions, bucket and queue policies, or which address may be mailed.
+
+### Returning goods: more services, and three companies outside AWS
+
+```mermaid
+flowchart LR
+  C[Customer] -->|POST /returns| A[claims] -->|link| C
+  C -->|uploads the receipt| R[(S3 receipts)] --> B[scan] --> X[Textract]
+  X -->|SNS: done| D[decide]
+  D -->|approved| F
+  D -->|doubtful| P[Staff] -->|approves| F
+  subgraph F[Step Functions]
+    direction LR
+    F1[refund and wait] --> F2[restock] --> F3[tell]
+    F2 -.->|fails| F4[undo]
+  end
+  F1 -->|refund| V[Payment provider] -->|signed call| W[webhook, KMS] -->|task token| F1
+  F3 -->|SNS, by filter| M[mail] & Q[SQS] & P
+  Q --> G[partner] -->|STS: role in their account| L[Logistics partner]
+  F3 -->|Kinesis| J[figures]
+```
+
+| File in `tests/returning` | Shows |
+|---|---|
+| `test_returns_rules.py` | A decision table without AWS: days, amounts, receipts that are hard to read |
+| `test_returns_claims.py` | A request, a presigned link, an approval by a person |
+| `test_returns_services.py` | Textract jobs in pages, SNS filters, a role in another account, a Kinesis stream, a DynamoDB transaction |
+| `test_returns_outside.py` | The payment provider both ways: our calls, a rotated key, and its signed calls to us |
+| `test_returns_workflow.py` | The workflow file itself: waiting for a token, retries, results that cross, undoing in reverse order |
+| `test_returns_flow.py` | From the claim to the figures, also in bad weather and with two customers at the same moment |
+| `test_returns_permissions.py` | Every role: enough, and one permission too few |
+
+`machine.py` runs `terraform/workflows/refund.asl.json` with the real functions, because mockkit answers the calls of
+Step Functions but runs no workflow. It is a small imitation of the states we use. This flow has not been on AWS yet.
+
+### One feature at a time
+
+| To see | Read |
+|---|---|
+| Tables, queues and buckets set up and checked in JSON | `test_api.py` and `mocks/test_api` |
+| **The IAM policies Terraform deploys, tested** | `roles.py`, used by most tests |
+| One permission taken away (`deny`) | `test_retries.py` |
+| boto3's real retries: tries and waiting time | `test_retries.py` |
+| A web API held to its OpenAPI contract, answers made from the request | `test_carrier.py`, `specs/carrier.yaml` |
+| A connection reset, an empty answer, a slow server | `test_carrier.py` |
+| Records of a DynamoDB stream, a batch that half fails, a function as the answer (`answer`) | `test_announce.py` |
+| S3 events, a write that must happen once, keys with spaces | `test_documents.py` |
+| A schedule, a listing in pages with an empty page, chosen weather | `test_report.py` |
+| Tests written in JSON only | `read_order.cases.json` |
+| Names that code and Terraform must share | `test_terraform.py` |
+| An outside system: wrong answers, redirects, lost answers, HTTPS | `test_external.py` |
+| Several functions at the same moment, with a race that happens every time | `test_concurrent.py` |
+
+Three tests are marked `xfail`: they show two known bugs of the worker, an empty label and a changed token.
+
+To add a test, write the call and the assertion, then let mockkit write the stubs:
+`uv run pytest --mockkit-fill -k your_test`, and fill in the answers.
+
+## Choices worth knowing
+
+- **Sending the same order twice makes one order.** With an `Idempotency-Key` header, a repeated `POST` returns the
+  first order. It also sends the queue message again if the first try stopped between the table and the queue.
+- **The worker can see a message twice.** It skips finished orders, closes an order only while it is `NEW`, and gives
+  the carrier the order's id as its idempotency key.
+- **The API is not public.** Requests need SigV4 signatures (`execute-api`), and the stage is limited to 10 requests a second.
+- **Every later link can run twice.** An invoice is written only if there is none, and a mail is claimed on the order first.
+  If the function dies between the claim and the mail, that mail is lost: better than mailing twice.
+- **The carrier's token is not in Terraform**, so it is not in the state either.
+
+## Deploying
+
+Nothing is deployed now, and the pipeline does not touch AWS until these steps are done:
+
+1. In AWS, create an IAM role that trusts GitLab's OIDC provider for this project's `main` branch only, with the
+   permissions for the resources in `terraform/`.
+2. In AWS, create the token: `aws ssm put-parameter --type SecureString --name /order-service/carrier-token --value ...`
+3. In AWS, verify the sender's address in SES, and put prices into the `prices` table: `pk` is the sku, `cents` a number.
+4. For the return flow: put the payment provider's API key into the secret `order-service/payment-key`, import the HMAC key
+   agreed on with them into KMS, and give their address and the partner's role, external id and bucket to Terraform.
+5. In GitLab, set the CI/CD variables `AWS_ROLE_ARN`, `AWS_REGION`, `CARRIER_URL`, `MAIL_FROM`, `MAIL_TO`, `PAYMENT_URL`
+   and `PARTNER` (protected; `PARTNER` is JSON).
+6. The next pipeline on `main` shows a plan. Read it, then press `deploy`.
+
+On 2026-12-23 the Terraform of the order flow (without returns) was applied to a real account (us-east-1), the chain was run and compared with the tests,
+and everything was deleted again. That was done by hand; the `plan` and `deploy` jobs have not run yet. The orders table is
+protected against deletion: turn that off first if you want to destroy everything.

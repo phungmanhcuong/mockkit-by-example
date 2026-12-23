@@ -1,0 +1,15 @@
+{
+  "description": "The first answer is an error of AWS's side; boto3 tries again by itself.",
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "times": 1,
+      "error": {
+        "code": "InternalServerError",
+        "message": "try again",
+        "status": 500
+      }
+    }
+  ]
+}

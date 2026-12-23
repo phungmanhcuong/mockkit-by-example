@@ -1,0 +1,21 @@
+{
+  "description": "The functions that hear a topic. Only for tests that have them as consumers. test_returns_terraform.py compares the filters with Terraform.",
+  "resources": {
+    "subscriptions": [
+      {
+        "topic": "texts",
+        "to": "lambda:decide"
+      },
+      {
+        "topic": "news",
+        "to": "lambda:mail",
+        "filter_policy": {
+          "kind": [
+            "closed",
+            "rejected"
+          ]
+        }
+      }
+    ]
+  }
+}

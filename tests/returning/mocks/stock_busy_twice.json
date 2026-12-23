@@ -1,0 +1,24 @@
+{
+  "description": "Two conflicts; moto takes the third try.",
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "TransactWriteItems",
+      "times": 2,
+      "error": {
+        "code": "TransactionCanceledException",
+        "message": "Transaction cancelled [TransactionConflict, None]",
+        "extra": {
+          "CancellationReasons": [
+            {
+              "Code": "TransactionConflict"
+            },
+            {
+              "Code": "None"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

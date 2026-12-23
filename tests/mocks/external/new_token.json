@@ -1,0 +1,65 @@
+{
+  "description": "The parameter holds t-1, later t-2. The carrier takes t-2 only.",
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      },
+      "times": 1
+    },
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-2"
+        }
+      },
+      "times": 1
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "match": {
+        "headers": {
+          "authorization": "Bearer t-1"
+        }
+      },
+      "status": 401,
+      "json": {
+        "error": "old token"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "match": {
+        "headers": {
+          "authorization": "Bearer t-2"
+        }
+      },
+      "status": 201,
+      "json": {
+        "label": "L-1"
+      }
+    }
+  ]
+}

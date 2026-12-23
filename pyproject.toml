@@ -1,0 +1,54 @@
+[project]
+name = "aws-order-service"
+version = "0.1.0"
+description = "Order API and shipping worker on AWS Lambda, tested with mockkit"
+requires-python = "==3.13.*"
+# The Lambda runtime brings boto3 (and with it urllib3), so the deployment package holds only src/.
+dependencies = ["boto3>=1.40", "urllib3>=2"]
+
+[dependency-groups]
+dev = [
+    "mockkit[moto] @ git+https://github.com/phungmanhcuong/mockkit@abaf744441a351ddc212f303bc52c36bf770445f",
+    "mypy>=1.18",
+    "pytest>=9",
+    "pytest-cov>=7",
+    "ruff>=0.14",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "--strict-markers --strict-config"
+xfail_strict = true
+filterwarnings = ["error", "ignore::DeprecationWarning:botocore.*", "ignore::DeprecationWarning:moto.*"]
+mockkit_offline = true
+
+[tool.coverage.run]
+source = ["orders", "returns"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*"]
+ignore_missing_imports = true

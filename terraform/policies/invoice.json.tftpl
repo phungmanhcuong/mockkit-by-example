@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Prices", "Effect": "Allow", "Action": "dynamodb:GetItem", "Resource": "${prices_arn}"},
+    {"Sid": "Invoices", "Effect": "Allow", "Action": "s3:PutObject", "Resource": "${bucket_arn}/invoices/*"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

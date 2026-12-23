@@ -1,0 +1,76 @@
+{
+  "description": "Three pages of one listing; the middle one is empty.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "DOCUMENTS_BUCKET": "documents"
+  },
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "Scan",
+      "plain": true,
+      "strict_pages": true,
+      "match": {
+        "TableName": "orders"
+      },
+      "response": {
+        "Items": [
+          {
+            "status": "NEW"
+          },
+          {
+            "status": "SHIPPED"
+          }
+        ],
+        "LastEvaluatedKey": {
+          "pk": "o-2"
+        }
+      }
+    },
+    {
+      "service": "dynamodb",
+      "operation": "Scan",
+      "plain": true,
+      "strict_pages": true,
+      "match": {
+        "TableName": "orders"
+      },
+      "response": {
+        "Items": [],
+        "LastEvaluatedKey": {
+          "pk": "o-5"
+        }
+      }
+    },
+    {
+      "service": "dynamodb",
+      "operation": "Scan",
+      "plain": true,
+      "strict_pages": true,
+      "match": {
+        "TableName": "orders"
+      },
+      "response": {
+        "Items": [
+          {
+            "status": "SHIPPED"
+          }
+        ]
+      }
+    },
+    {
+      "service": "s3",
+      "operation": "PutObject",
+      "match": {
+        "Bucket": "documents",
+        "Body": {
+          "NEW": 1,
+          "SHIPPED": 2
+        }
+      },
+      "response": {
+        "ETag": "\"1\""
+      }
+    }
+  ]
+}

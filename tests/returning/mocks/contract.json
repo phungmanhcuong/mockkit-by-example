@@ -1,0 +1,23 @@
+{
+  "description": "The contract checks these answers when the file loads, and each request.",
+  "openapi": "../specs/payments.yaml",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "status": 201,
+      "json": {
+        "id": "rf-1",
+        "status": "pending"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/refunds/{reference}/cancel",
+      "status": 200,
+      "json": {
+        "status": "cancelled"
+      }
+    }
+  ]
+}

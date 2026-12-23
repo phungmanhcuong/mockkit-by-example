@@ -1,0 +1,8 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Orders", "Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem"], "Resource": "${table_arn}"},
+    {"Sid": "AskForShipping", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${queue_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

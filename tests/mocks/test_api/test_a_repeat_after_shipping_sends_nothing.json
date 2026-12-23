@@ -1,0 +1,28 @@
+{
+  "description": "The order was shipped long ago.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "1f7e4168-b3e1-5ab2-99b1-0bab88287173",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77"
+        }
+      ]
+    },
+    "queues": [
+      "ship"
+    ]
+  },
+  "expect": {
+    "queues": {
+      "ship": []
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "description": "One new order, one shipped order with its invoice. The carrier makes the label from the order's id.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token",
+    "BUS_NAME": "orders",
+    "PRICES_TABLE": "prices",
+    "DOCUMENTS_BUCKET": "documents",
+    "MAIL_FROM": "orders@shop.example",
+    "MAIL_TO": "books@shop.example"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-2"
+        }
+      ],
+      "prices": [
+        {
+          "pk": "kettle",
+          "cents": 4200
+        }
+      ]
+    },
+    "queues": [
+      "ship"
+    ],
+    "buckets": {
+      "documents": {
+        "invoices/o-2.json": "{\"order_id\": \"o-2\", \"label\": \"L-2\", \"sku\": \"kettle\", \"qty\": 2, \"total_cents\": 8400}"
+      }
+    }
+  },
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      },
+      "lenient": true
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "match": {
+        "json": {
+          "order_id": "slow"
+        }
+      },
+      "lenient": true,
+      "delay": 0.5,
+      "status": 201,
+      "json": {
+        "label": "L-slow"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "lenient": true,
+      "template": true,
+      "status": 201,
+      "json": {
+        "label": "L-{{json.order_id}}"
+      }
+    }
+  ]
+}

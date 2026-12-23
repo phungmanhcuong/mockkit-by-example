@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Stream", "Effect": "Allow", "Action": ["dynamodb:DescribeStream", "dynamodb:GetRecords", "dynamodb:GetShardIterator", "dynamodb:ListStreams"], "Resource": "${table_arn}/stream/*"},
+    {"Sid": "Bus", "Effect": "Allow", "Action": "events:PutEvents", "Resource": "${bus_arn}"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

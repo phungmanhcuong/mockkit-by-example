@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Figures", "Effect": "Allow", "Action": ["dynamodb:PutItem", "dynamodb:UpdateItem"], "Resource": "${figures_arn}"},
+    {"Sid": "Stream", "Effect": "Allow", "Action": ["kinesis:DescribeStream", "kinesis:DescribeStreamSummary", "kinesis:GetRecords", "kinesis:GetShardIterator", "kinesis:ListShards"], "Resource": "${figures_stream_arn}"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

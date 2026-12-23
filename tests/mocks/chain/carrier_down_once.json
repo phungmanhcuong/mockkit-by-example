@@ -1,0 +1,23 @@
+{
+  "description": "In file order: one 503, then the label.",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 503,
+      "json": {
+        "error": "down"
+      },
+      "times": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 201,
+      "json": {
+        "label": "L-77"
+      },
+      "times": 1
+    }
+  ]
+}

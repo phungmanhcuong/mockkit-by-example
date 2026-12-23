@@ -1,0 +1,33 @@
+{
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "DOCUMENTS_BUCKET": "documents"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED"
+        },
+        {
+          "pk": "o-3",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED"
+        }
+      ]
+    },
+    "buckets": {
+      "documents": {}
+    }
+  }
+}

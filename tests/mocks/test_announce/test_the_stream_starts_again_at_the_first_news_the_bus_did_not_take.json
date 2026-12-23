@@ -1,0 +1,24 @@
+{
+  "description": "Status 200, and the second of three entries failed.",
+  "aws": [
+    {
+      "service": "events",
+      "operation": "PutEvents",
+      "response": {
+        "FailedEntryCount": 1,
+        "Entries": [
+          {
+            "EventId": "e-1"
+          },
+          {
+            "ErrorCode": "InternalFailure",
+            "ErrorMessage": "try again"
+          },
+          {
+            "EventId": "e-3"
+          }
+        ]
+      }
+    }
+  ]
+}

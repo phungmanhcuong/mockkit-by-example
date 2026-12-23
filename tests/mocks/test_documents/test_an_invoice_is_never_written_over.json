@@ -1,0 +1,33 @@
+{
+  "env": {
+    "PRICES_TABLE": "prices",
+    "DOCUMENTS_BUCKET": "documents"
+  },
+  "resources": {
+    "tables": {
+      "prices": [
+        {
+          "pk": "kettle",
+          "cents": 4200
+        },
+        {
+          "pk": "teapot",
+          "cents": 1900
+        }
+      ]
+    },
+    "buckets": {
+      "documents": {}
+    }
+  },
+  "expect": {
+    "buckets": {
+      "documents": {
+        "invoices/o-1.json": "{\"order_id\": \"o-1\", \"label\": \"L-77\", \"sku\": \"kettle\", \"qty\": 2, \"total_cents\": 8400}"
+      }
+    },
+    "calls": {
+      "s3.PutObject": 2
+    }
+  }
+}

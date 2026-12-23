@@ -1,0 +1,8 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Claims", "Effect": "Allow", "Action": "dynamodb:UpdateItem", "Resource": "${claims_arn}"},
+    {"Sid": "PaymentKey", "Effect": "Allow", "Action": "secretsmanager:GetSecretValue", "Resource": "${payment_secret_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

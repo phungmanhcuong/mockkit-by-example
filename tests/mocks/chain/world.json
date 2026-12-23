@@ -1,0 +1,56 @@
+{
+  "description": "The empty shop: tables, queues and a bucket in moto, a price list, and the carrier's token.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token",
+    "BUS_NAME": "orders",
+    "PRICES_TABLE": "prices",
+    "DOCUMENTS_BUCKET": "documents",
+    "MAIL_FROM": "orders@shop.example",
+    "MAIL_TO": "books@shop.example"
+  },
+  "resources": {
+    "tables": {
+      "orders": {
+        "stream": true,
+        "items": []
+      },
+      "prices": [
+        {
+          "pk": "kettle",
+          "cents": 4200
+        },
+        {
+          "pk": "teapot",
+          "cents": 1900
+        }
+      ]
+    },
+    "queues": [
+      "ship",
+      "failures"
+    ],
+    "buckets": {
+      "documents": {}
+    }
+  },
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      }
+    }
+  ]
+}

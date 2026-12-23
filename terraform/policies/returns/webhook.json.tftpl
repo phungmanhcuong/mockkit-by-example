@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Claims", "Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem"], "Resource": "${claims_arn}"},
+    {"Sid": "Signature", "Effect": "Allow", "Action": "kms:VerifyMac", "Resource": "${webhook_key_arn}"},
+    {"Sid": "Workflow", "Effect": "Allow", "Action": "states:SendTaskSuccess", "Resource": "*"},
+    {"Sid": "News", "Effect": "Allow", "Action": "sns:Publish", "Resource": "${news_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "env": {
+    "ORDERS_TABLE": "orders"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "REJECTED",
+          "reason": "no kettles by air"
+        }
+      ]
+    }
+  }
+}

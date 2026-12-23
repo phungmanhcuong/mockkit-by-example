@@ -1,0 +1,19 @@
+{
+  "aws": [
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "match": {
+        "FromEmailAddress": "orders@shop.example",
+        "Destination": {
+          "ToAddresses": [
+            "books@shop.example"
+          ]
+        }
+      },
+      "response": {
+        "MessageId": "m-1"
+      }
+    }
+  ]
+}

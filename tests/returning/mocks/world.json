@@ -1,0 +1,151 @@
+{
+  "description": "The shop before a return: two shipped orders with invoices, stock, empty tables, and the queues that hear news.",
+  "env": {
+    "CLAIMS_TABLE": "claims",
+    "ORDERS_TABLE": "orders",
+    "STOCK_TABLE": "stock",
+    "FIGURES_TABLE": "figures",
+    "DOCUMENTS_BUCKET": "documents",
+    "RECEIPTS_BUCKET": "receipts",
+    "STATE_MACHINE_ARN": "arn:aws:states:us-east-1:123456789012:stateMachine:refund",
+    "TEXTS_TOPIC_ARN": "{topic.texts}",
+    "NEWS_TOPIC_ARN": "{topic.news}",
+    "TEXTRACT_ROLE_ARN": "arn:aws:iam::123456789012:role/textract",
+    "PAYMENT_URL": "{url}",
+    "PAYMENT_SECRET": "payment-key",
+    "WEBHOOK_KEY": "arn:aws:kms:us-east-1:123456789012:key/webhook",
+    "FIGURES_STREAM": "returns",
+    "MAIL_FROM": "orders@shop.example",
+    "MAIL_TO": "books@shop.example",
+    "PARTNER_ROLE_ARN": "arn:aws:iam::111122223333:role/returns-in",
+    "PARTNER_EXTERNAL_ID": "shop-7",
+    "PARTNER_BUCKET": "partner"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "0bf2d7f1-d9f7-5fe0-b3a2-b6610e1e7a89",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-1"
+        },
+        {
+          "pk": "910c4064-c533-5218-82fa-751fa84359c6",
+          "sku": "sofa",
+          "qty": 1,
+          "status": "SHIPPED",
+          "label": "L-1"
+        },
+        {
+          "pk": "11111111-1111-1111-1111-111111111111",
+          "sku": "kettle",
+          "qty": 1,
+          "status": "NEW"
+        },
+        {
+          "pk": "22222222-2222-2222-2222-222222222222",
+          "sku": "kettle",
+          "qty": 1,
+          "status": "SHIPPED",
+          "label": "L-1"
+        }
+      ],
+      "claims": {
+        "key": "id",
+        "items": []
+      },
+      "stock": [
+        {
+          "pk": "kettle",
+          "pieces": 5
+        },
+        {
+          "pk": "sofa",
+          "pieces": 0
+        }
+      ],
+      "figures": []
+    },
+    "queues": [
+      "partner",
+      "staff",
+      "failures"
+    ],
+    "topics": [
+      "texts",
+      "news"
+    ],
+    "buckets": {
+      "documents": {
+        "invoices/0bf2d7f1-d9f7-5fe0-b3a2-b6610e1e7a89.json": "{\"order_id\": \"0bf2d7f1-d9f7-5fe0-b3a2-b6610e1e7a89\", \"label\": \"L-1\", \"sku\": \"kettle\", \"qty\": 2, \"total_cents\": 8400}",
+        "invoices/910c4064-c533-5218-82fa-751fa84359c6.json": "{\"order_id\": \"910c4064-c533-5218-82fa-751fa84359c6\", \"label\": \"L-1\", \"sku\": \"sofa\", \"qty\": 1, \"total_cents\": 99900}"
+      },
+      "receipts": {},
+      "partner": {}
+    },
+    "subscriptions": [
+      {
+        "topic": "news",
+        "to": "partner",
+        "raw": true,
+        "filter_policy": {
+          "kind": [
+            "closed"
+          ]
+        }
+      },
+      {
+        "topic": "news",
+        "to": "staff",
+        "raw": true,
+        "filter_policy": {
+          "kind": [
+            "review",
+            "stuck",
+            "late"
+          ]
+        }
+      }
+    ],
+    "notifications": [
+      {
+        "bucket": "receipts",
+        "to": "lambda:scan",
+        "prefix": "receipts/",
+        "suffix": ".pdf"
+      }
+    ]
+  },
+  "aws": [
+    {
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "lenient": true,
+      "match": {
+        "SecretId": "payment-key"
+      },
+      "response": {
+        "Name": "payment-key",
+        "SecretString": "key-1"
+      }
+    },
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "lenient": true,
+      "match": {
+        "FromEmailAddress": "orders@shop.example",
+        "Destination": {
+          "ToAddresses": [
+            "books@shop.example"
+          ]
+        }
+      },
+      "response": {
+        "MessageId": "m-1"
+      }
+    }
+  ]
+}

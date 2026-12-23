@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Orders", "Effect": "Allow", "Action": "dynamodb:Scan", "Resource": "${table_arn}"},
+    {"Sid": "Reports", "Effect": "Allow", "Action": "s3:PutObject", "Resource": "${bucket_arn}/reports/*"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

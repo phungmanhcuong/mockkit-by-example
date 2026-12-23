@@ -1,0 +1,31 @@
+{
+  "description": "Two requests without an Idempotency-Key are two orders.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}"
+  },
+  "resources": {
+    "tables": {
+      "orders": []
+    },
+    "queues": [
+      "ship"
+    ]
+  },
+  "expect": {
+    "queues": {
+      "ship": [
+        {
+          "order_id": {
+            "$regex": "^[0-9a-f-]{36}$"
+          }
+        },
+        {
+          "order_id": {
+            "$regex": "^[0-9a-f-]{36}$"
+          }
+        }
+      ]
+    }
+  }
+}

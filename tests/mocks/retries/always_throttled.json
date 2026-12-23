@@ -1,0 +1,15 @@
+{
+  "env": {
+    "ORDERS_TABLE": "orders"
+  },
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "error": {
+        "code": "ProvisionedThroughputExceededException",
+        "message": "slow down"
+      }
+    }
+  ]
+}

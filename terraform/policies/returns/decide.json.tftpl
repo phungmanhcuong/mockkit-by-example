@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Claims", "Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem"], "Resource": "${claims_arn}"},
+    {"Sid": "Text", "Effect": "Allow", "Action": "textract:GetDocumentTextDetection", "Resource": "*"},
+    {"Sid": "Workflow", "Effect": "Allow", "Action": "states:StartExecution", "Resource": "${workflow_arn}"},
+    {"Sid": "News", "Effect": "Allow", "Action": "sns:Publish", "Resource": "${news_arn}"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

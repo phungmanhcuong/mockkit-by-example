@@ -1,0 +1,29 @@
+{
+  "aws": [
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "times": 1,
+      "error": {
+        "code": "MessageRejected",
+        "message": "not verified"
+      }
+    },
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "match": {
+        "FromEmailAddress": "orders@shop.example",
+        "Destination": {
+          "ToAddresses": [
+            "books@shop.example"
+          ]
+        }
+      },
+      "response": {
+        "MessageId": "m-1"
+      },
+      "times": 1
+    }
+  ]
+}

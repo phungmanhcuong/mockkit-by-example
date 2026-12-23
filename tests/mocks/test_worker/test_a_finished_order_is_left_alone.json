@@ -1,0 +1,50 @@
+{
+  "description": "No stub for the carrier: a call would fail the test.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "REJECTED",
+          "reason": "no kettles by air"
+        }
+      ]
+    }
+  },
+  "aws": [],
+  "http": [],
+  "expect": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "REJECTED",
+          "reason": "no kettles by air"
+        }
+      ]
+    }
+  }
+}

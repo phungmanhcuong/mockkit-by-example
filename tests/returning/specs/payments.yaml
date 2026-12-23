@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info: {title: Payment provider, version: "1"}
+paths:
+  /v1/refunds:
+    post:
+      parameters:
+        - {name: idempotency-key, in: header, required: true, schema: {type: string}}
+        - {name: authorization, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reference, amount_cents]
+              additionalProperties: false
+              properties:
+                reference: {type: string, minLength: 1, maxLength: 64}
+                amount_cents: {type: integer, minimum: 1}
+      responses:
+        "201":
+          description: accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status]
+                properties:
+                  id: {type: string}
+                  status: {type: string, enum: [pending, paid, declined]}
+  /v1/refunds/{reference}/cancel:
+    post:
+      parameters:
+        - {name: reference, in: path, required: true, schema: {type: string}}
+        - {name: idempotency-key, in: header, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: {type: string, enum: [cancelled]}

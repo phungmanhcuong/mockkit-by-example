@@ -1,0 +1,71 @@
+{
+  "description": "The carrier sells label L-77; the token comes from SSM.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        }
+      ]
+    }
+  },
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "match": {
+        "headers": {
+          "authorization": "Bearer t-1",
+          "idempotency-key": "o-1"
+        },
+        "json": {
+          "order_id": "o-1",
+          "sku": "kettle",
+          "qty": 2
+        }
+      },
+      "status": 201,
+      "json": {
+        "label": "L-77"
+      }
+    }
+  ],
+  "expect": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77"
+        }
+      ]
+    }
+  }
+}

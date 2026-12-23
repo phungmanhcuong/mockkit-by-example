@@ -1,0 +1,23 @@
+{
+  "description": "The same request twice: first a label, then a refusal.",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 201,
+      "json": {
+        "label": "L-1"
+      },
+      "times": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 422,
+      "json": {
+        "error": "too heavy"
+      },
+      "times": 1
+    }
+  ]
+}

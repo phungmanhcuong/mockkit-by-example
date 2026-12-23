@@ -1,0 +1,97 @@
+{
+  "description": "Something to do for each of the six functions. A stub may stay unused: a role may refuse the call first.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token",
+    "BUS_NAME": "orders",
+    "PRICES_TABLE": "prices",
+    "DOCUMENTS_BUCKET": "documents",
+    "MAIL_FROM": "orders@shop.example",
+    "MAIL_TO": "books@shop.example"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 1,
+          "status": "SHIPPED",
+          "label": "L-78"
+        }
+      ],
+      "prices": [
+        {
+          "pk": "kettle",
+          "cents": 4200
+        }
+      ]
+    },
+    "queues": [
+      "ship"
+    ],
+    "buckets": {
+      "documents": {
+        "invoices/o-2.json": "{\"order_id\": \"o-2\", \"label\": \"L-78\", \"sku\": \"kettle\", \"qty\": 1, \"total_cents\": 4200}"
+      }
+    }
+  },
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      },
+      "lenient": true
+    },
+    {
+      "service": "events",
+      "operation": "PutEvents",
+      "lenient": true,
+      "response": {
+        "FailedEntryCount": 0,
+        "Entries": [
+          {
+            "EventId": "e-1"
+          }
+        ]
+      }
+    },
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "lenient": true,
+      "response": {
+        "MessageId": "m-1"
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "lenient": true,
+      "status": 201,
+      "json": {
+        "label": "L-77"
+      }
+    }
+  ]
+}

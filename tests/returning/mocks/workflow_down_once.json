@@ -1,0 +1,23 @@
+{
+  "description": "The first start fails, the second works.",
+  "aws": [
+    {
+      "service": "stepfunctions",
+      "operation": "StartExecution",
+      "times": 1,
+      "error": {
+        "code": "StateMachineDoesNotExist",
+        "message": "not there yet"
+      }
+    },
+    {
+      "service": "stepfunctions",
+      "operation": "StartExecution",
+      "times": 1,
+      "response": {
+        "executionArn": "arn:aws:states:us-east-1:123456789012:execution:refund:x",
+        "startDate": "2026-12-23T00:00:00Z"
+      }
+    }
+  ]
+}

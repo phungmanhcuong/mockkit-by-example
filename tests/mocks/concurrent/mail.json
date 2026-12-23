@@ -1,0 +1,13 @@
+{
+  "description": "One mail. A second one would find no stub.",
+  "aws": [
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "response": {
+        "MessageId": "m-1"
+      },
+      "times": 1
+    }
+  ]
+}

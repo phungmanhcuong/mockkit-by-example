@@ -1,0 +1,16 @@
+{
+  "description": "boto3 tries an ended session five times by itself; then the function must take a new one.",
+  "aws": [
+    {
+      "service": "s3",
+      "operation": "PutObject",
+      "times": 5,
+      "error": {
+        "code": "ExpiredToken",
+        "message": "The provided token has expired.",
+        "status": 400,
+        "unmodeled": true
+      }
+    }
+  ]
+}

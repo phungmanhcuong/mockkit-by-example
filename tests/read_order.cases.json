@@ -1,0 +1,29 @@
+{
+  "lambda": "orders.api:handler",
+  "cases": [
+    {
+      "name": "a new order",
+      "event": {"routeKey": "GET /orders/{id}", "pathParameters": {"id": "o-1"}},
+      "mocks": "mocks/cases/orders.json",
+      "output": {
+        "statusCode": 200,
+        "headers": {"content-type": "application/json"},
+        "body": {"$json": {"id": "o-1", "sku": "kettle", "qty": 2, "status": "NEW"}}
+      }
+    },
+    {
+      "name": "a rejected order says why",
+      "event": {"routeKey": "GET /orders/{id}", "pathParameters": {"id": "o-2"}},
+      "mocks": "mocks/cases/orders.json",
+      "partial": true,
+      "output": {"statusCode": 200, "body": {"$json": {"status": "REJECTED", "reason": {"$regex": "kettles"}}}}
+    },
+    {
+      "name": "an unknown order",
+      "event": {"routeKey": "GET /orders/{id}", "pathParameters": {"id": "o-9"}},
+      "mocks": "mocks/cases/orders.json",
+      "partial": true,
+      "output": {"statusCode": 404, "body": {"$json": {"error": "no such order"}}}
+    }
+  ]
+}

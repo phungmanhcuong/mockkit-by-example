@@ -1,0 +1,14 @@
+{
+  "description": "The label is made from the request, so labels of two orders cannot be mixed up unseen.",
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 201,
+      "template": true,
+      "json": {
+        "label": "L-{{json.order_id}}"
+      }
+    }
+  ]
+}

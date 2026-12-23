@@ -1,0 +1,62 @@
+{
+  "description": "Five new orders and the carrier's token. Each test adds the carrier's answer.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-2",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-3",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-4",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        },
+        {
+          "pk": "o-5",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        }
+      ]
+    }
+  },
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      },
+      "lenient": true
+    }
+  ]
+}

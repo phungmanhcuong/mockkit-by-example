@@ -1,0 +1,12 @@
+{
+  "aws": [
+    {
+      "service": "kms",
+      "operation": "VerifyMac",
+      "error": {
+        "code": "DependencyTimeoutException",
+        "message": "KMS is busy"
+      }
+    }
+  ]
+}

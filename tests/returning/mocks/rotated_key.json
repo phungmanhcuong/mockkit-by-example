@@ -1,0 +1,67 @@
+{
+  "description": "key-1 works once; then only key-2 does.",
+  "aws": [
+    {
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "times": 1,
+      "response": {
+        "Name": "payment-key",
+        "SecretString": "key-1"
+      }
+    },
+    {
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "times": 1,
+      "response": {
+        "Name": "payment-key",
+        "SecretString": "key-2"
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "match": {
+        "headers": {
+          "authorization": "Bearer key-1"
+        }
+      },
+      "status": 201,
+      "json": {
+        "status": "pending"
+      },
+      "times": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "match": {
+        "headers": {
+          "authorization": "Bearer key-1"
+        }
+      },
+      "status": 401,
+      "json": {
+        "error": "old key"
+      },
+      "times": 1
+    },
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "match": {
+        "headers": {
+          "authorization": "Bearer key-2"
+        }
+      },
+      "status": 201,
+      "json": {
+        "status": "pending"
+      },
+      "times": 1
+    }
+  ]
+}

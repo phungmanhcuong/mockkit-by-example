@@ -1,0 +1,12 @@
+{
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "status": 422,
+      "json": {
+        "error": "no kettles by air"
+      }
+    }
+  ]
+}

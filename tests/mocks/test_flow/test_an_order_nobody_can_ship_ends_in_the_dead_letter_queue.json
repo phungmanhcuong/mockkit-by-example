@@ -1,0 +1,69 @@
+{
+  "description": "The carrier is down for all five tries.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}",
+    "CARRIER_URL": "{url}",
+    "CARRIER_TOKEN_PARAMETER": "/carrier-token"
+  },
+  "resources": {
+    "tables": {
+      "orders": []
+    },
+    "queues": [
+      "ship",
+      "ship-dead"
+    ]
+  },
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/carrier-token",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Name": "/carrier-token",
+          "Type": "SecureString",
+          "Value": "t-1"
+        }
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "POST",
+      "path": "/v1/labels",
+      "match": {
+        "headers": {
+          "authorization": "Bearer t-1",
+          "idempotency-key": "1f7e4168-b3e1-5ab2-99b1-0bab88287173"
+        },
+        "json": {
+          "order_id": "1f7e4168-b3e1-5ab2-99b1-0bab88287173",
+          "sku": "kettle",
+          "qty": 2
+        }
+      },
+      "status": 503,
+      "json": {
+        "error": "down"
+      },
+      "times": 5
+    }
+  ],
+  "expect": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "1f7e4168-b3e1-5ab2-99b1-0bab88287173",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        }
+      ]
+    }
+  }
+}

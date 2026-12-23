@@ -1,0 +1,45 @@
+{
+  "description": "SQS refuses the first message, after the order was saved. moto takes the second.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}"
+  },
+  "resources": {
+    "tables": {
+      "orders": []
+    },
+    "queues": [
+      "ship"
+    ]
+  },
+  "aws": [
+    {
+      "service": "sqs",
+      "operation": "SendMessage",
+      "times": 1,
+      "error": {
+        "code": "AccessDenied",
+        "message": "not now"
+      }
+    }
+  ],
+  "expect": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "1f7e4168-b3e1-5ab2-99b1-0bab88287173",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        }
+      ]
+    },
+    "queues": {
+      "ship": [
+        {
+          "order_id": "1f7e4168-b3e1-5ab2-99b1-0bab88287173"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "description": "One mail, whose text must hold the label and the total.",
+  "aws": [
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "match": {
+        "FromEmailAddress": "orders@shop.example",
+        "Destination": {
+          "ToAddresses": [
+            "books@shop.example"
+          ]
+        },
+        "Content": {
+          "Simple": {
+            "Body": {
+              "Text": {
+                "Data": {
+                  "$regex": "2 x kettle, label L-77, total 84\\.00$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "MessageId": "m-1"
+      },
+      "times": 1
+    }
+  ]
+}

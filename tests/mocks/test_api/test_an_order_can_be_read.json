@@ -1,0 +1,23 @@
+{
+  "description": "One shipped order.",
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "SHIP_QUEUE_URL": "{queue.ship}"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77"
+        }
+      ]
+    },
+    "queues": [
+      "ship"
+    ]
+  }
+}

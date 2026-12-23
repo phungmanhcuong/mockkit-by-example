@@ -1,0 +1,40 @@
+{
+  "env": {
+    "PRICES_TABLE": "prices",
+    "DOCUMENTS_BUCKET": "documents"
+  },
+  "resources": {
+    "tables": {
+      "prices": [
+        {
+          "pk": "kettle",
+          "cents": 4200
+        },
+        {
+          "pk": "teapot",
+          "cents": 1900
+        }
+      ]
+    },
+    "buckets": {
+      "documents": {}
+    }
+  },
+  "aws": [
+    {
+      "service": "s3",
+      "operation": "PutObject",
+      "error": {
+        "code": "ConditionalRequestConflict",
+        "message": "another write is running",
+        "status": 409,
+        "unmodeled": true
+      }
+    }
+  ],
+  "expect": {
+    "buckets": {
+      "documents": {}
+    }
+  }
+}

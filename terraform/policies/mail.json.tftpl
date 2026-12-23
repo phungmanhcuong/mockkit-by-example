@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Invoices", "Effect": "Allow", "Action": "s3:GetObject", "Resource": "${bucket_arn}/invoices/*"},
+    {"Sid": "MailedMark", "Effect": "Allow", "Action": "dynamodb:UpdateItem", "Resource": "${table_arn}"},
+    {"Sid": "Mail", "Effect": "Allow", "Action": "ses:SendEmail", "Resource": "${mail_identity_arn}"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

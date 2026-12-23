@@ -1,0 +1,34 @@
+{
+  "description": "Two refusals; moto takes the third try.",
+  "env": {
+    "ORDERS_TABLE": "orders"
+  },
+  "resources": {
+    "tables": {
+      "orders": []
+    }
+  },
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "error": {
+        "code": "ProvisionedThroughputExceededException",
+        "message": "slow down"
+      },
+      "times": 2
+    }
+  ],
+  "expect": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o-1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "NEW"
+        }
+      ]
+    }
+  }
+}

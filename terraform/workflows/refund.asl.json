@@ -1,0 +1,275 @@
+{
+  "Comment": "Refund of an approved return. What was done is undone when a later step fails.",
+  "StartAt": "Refund",
+  "States": {
+    "Refund": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${refund}",
+        "Payload": {
+          "claim.$": "$",
+          "token.$": "$$.Task.Token"
+        }
+      },
+      "ResultPath": "$.refund",
+      "TimeoutSeconds": 259200,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Unavailable"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "Outdated"
+          ],
+          "ResultPath": "$.problem",
+          "Next": "Outdated"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.problem",
+          "Next": "Undo refund"
+        }
+      ],
+      "Next": "Paid?"
+    },
+    "Paid?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.refund.status",
+          "StringEquals": "paid",
+          "Next": "Restock"
+        }
+      ],
+      "Default": "Reopen declined"
+    },
+    "Restock": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${restock}",
+        "Payload": {
+          "id.$": "$.id",
+          "attempt.$": "$.attempt",
+          "sku.$": "$.sku",
+          "qty.$": "$.qty",
+          "reference.$": "$.reference"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Busy"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.problem",
+          "Next": "Undo refund"
+        }
+      ],
+      "Next": "Tell closed"
+    },
+    "Tell closed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${tell}",
+        "Payload": {
+          "kind": "closed",
+          "claim.$": "$"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Closed"
+    },
+    "Closed": {
+      "Type": "Succeed"
+    },
+    "Undo refund": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${undo}",
+        "Payload": {
+          "step": "refund",
+          "claim.$": "$"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Unavailable"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.problem",
+          "Next": "Tell stuck"
+        }
+      ],
+      "Next": "Reopen"
+    },
+    "Reopen": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${undo}",
+        "Payload": {
+          "step": "claim",
+          "reason": "a step failed",
+          "claim.$": "$"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.problem",
+          "Next": "Tell stuck"
+        }
+      ],
+      "Next": "Tell review"
+    },
+    "Reopen declined": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${undo}",
+        "Payload": {
+          "step": "claim",
+          "reason": "the payment provider declined",
+          "claim.$": "$"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.problem",
+          "Next": "Tell stuck"
+        }
+      ],
+      "Next": "Tell review"
+    },
+    "Tell review": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${tell}",
+        "Payload": {
+          "kind": "review",
+          "claim.$": "$"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "With a person"
+    },
+    "With a person": {
+      "Type": "Succeed"
+    },
+    "Tell stuck": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${tell}",
+        "Payload": {
+          "kind": "stuck",
+          "claim.$": "$"
+        }
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "Stuck"
+    },
+    "Stuck": {
+      "Type": "Fail",
+      "Error": "Stuck",
+      "Cause": "the refund could not be undone"
+    },
+    "Outdated": {
+      "Type": "Fail",
+      "Error": "Outdated",
+      "Cause": "the claim has moved on"
+    }
+  }
+}

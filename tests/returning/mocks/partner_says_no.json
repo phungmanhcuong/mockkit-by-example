@@ -1,0 +1,14 @@
+{
+  "aws": [
+    {
+      "service": "sts",
+      "operation": "AssumeRole",
+      "error": {
+        "code": "AccessDenied",
+        "message": "not authorized to perform: sts:AssumeRole",
+        "status": 403,
+        "unmodeled": true
+      }
+    }
+  ]
+}

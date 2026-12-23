@@ -1,0 +1,12 @@
+{
+  "aws": [
+    {
+      "service": "textract",
+      "operation": "StartDocumentTextDetection",
+      "error": {
+        "code": "LimitExceededException",
+        "message": "too many jobs"
+      }
+    }
+  ]
+}

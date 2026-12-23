@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Receipts", "Effect": "Allow", "Action": "s3:GetObject", "Resource": "${receipts_arn}/receipts/*"},
+    {"Sid": "Read", "Effect": "Allow", "Action": "textract:StartDocumentTextDetection", "Resource": "*"},
+    {"Sid": "TextractRole", "Effect": "Allow", "Action": "iam:PassRole", "Resource": "${textract_role_arn}"},
+    {"Sid": "Failures", "Effect": "Allow", "Action": "sqs:SendMessage", "Resource": "${failures_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

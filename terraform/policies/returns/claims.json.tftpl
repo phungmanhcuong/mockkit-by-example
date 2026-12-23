@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Orders", "Effect": "Allow", "Action": "dynamodb:GetItem", "Resource": "${orders_arn}"},
+    {"Sid": "Claims", "Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"], "Resource": "${claims_arn}"},
+    {"Sid": "Invoices", "Effect": "Allow", "Action": "s3:GetObject", "Resource": "${documents_arn}/invoices/*"},
+    {"Sid": "MissingInvoice", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "${documents_arn}"},
+    {"Sid": "UploadLink", "Effect": "Allow", "Action": "s3:PutObject", "Resource": "${receipts_arn}/receipts/*"},
+    {"Sid": "Workflow", "Effect": "Allow", "Action": "states:StartExecution", "Resource": "${workflow_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

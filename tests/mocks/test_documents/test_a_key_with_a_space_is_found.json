@@ -1,0 +1,56 @@
+{
+  "env": {
+    "ORDERS_TABLE": "orders",
+    "MAIL_FROM": "orders@shop.example",
+    "MAIL_TO": "books@shop.example"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o 1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77"
+        }
+      ]
+    },
+    "buckets": {
+      "documents": {
+        "invoices/o 1.json": "{\"order_id\": \"o 1\", \"label\": \"L-77\", \"sku\": \"kettle\", \"qty\": 2, \"total_cents\": 8400}"
+      }
+    }
+  },
+  "aws": [
+    {
+      "service": "sesv2",
+      "operation": "SendEmail",
+      "match": {
+        "FromEmailAddress": "orders@shop.example",
+        "Destination": {
+          "ToAddresses": [
+            "books@shop.example"
+          ]
+        }
+      },
+      "response": {
+        "MessageId": "m-1"
+      }
+    }
+  ],
+  "expect": {
+    "tables": {
+      "orders": [
+        {
+          "pk": "o 1",
+          "sku": "kettle",
+          "qty": 2,
+          "status": "SHIPPED",
+          "label": "L-77",
+          "mailed": true
+        }
+      ]
+    }
+  }
+}
