@@ -7,16 +7,13 @@ The test plays whoever is outside: the customer, Textract's reading, the provide
 """
 
 import json
-import threading
-from concurrent.futures import ThreadPoolExecutor
 
 import boto3
 import pytest
 import returns_roles
-from atomic import one_write_at_a_time
-from conftest import ID
 from mockkit import sources
 from mockkit.story import feature
+from returns_world import ID
 
 from returns import claims as api
 from returns import decide, figures, mail, partner, scan
@@ -243,23 +240,8 @@ def test_a_file_that_is_no_pdf_is_left_alone(mockkit, textract):
 
 
 @pytest.mark.mockkit(weather="calm", **WORLD)
-def test_two_claims_for_one_order_at_the_same_moment(mockkit, claims, monkeypatch):
+def test_two_claims_for_one_order_at_the_same_moment(mockkit, claims):
     """One piece and two pieces. One claim wins; the other customer is told."""
-    lock, start = threading.Lock(), threading.Barrier(2)
-    for name in ("client", "resource"):
-        real = getattr(boto3, name)
-
-        def one_by_one(*args, real=real, **kwargs):
-            with lock:  # threads share boto3's session, which must not make two clients at once
-                return real(*args, **kwargs)
-
-        monkeypatch.setattr(boto3, name, one_by_one)
-
-    def ask(n):
-        start.wait(10)
-        return claim(mockkit, ID, n + 1).status
-
-    with mockkit.as_role(), one_write_at_a_time(), ThreadPoolExecutor(2) as pool:
-        answers = list(pool.map(ask, range(2)))
+    answers = mockkit.together(2, lambda n: claim(mockkit, ID, n + 1).status)
     assert sorted(answers) == [201, 409]
     assert claims()["qty"] == answers.index(201) + 1

@@ -1,10 +1,12 @@
 # mockkit by example
 
-352 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
-an AWS account and without a network. New here? Start with `test_a_starts_b_starts_c` in `tests/test_chain.py`.
+464 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
+an AWS account and without a network. New here? Start with
+`tests/quoting/test_1_one_function.py`, then `test_a_starts_b_starts_c` in `tests/test_chain.py`.
 
 The project is a small order service: an HTTP API takes orders, and a chain of functions ships, announces, invoices and
-mails them. A second flow takes goods back and refunds them.
+mails them. A second flow takes goods back and refunds them. A third one makes price quotes, with functions that call
+each other.
 
 ```mermaid
 flowchart LR
@@ -31,7 +33,8 @@ flowchart LR
 |---|---|
 | `src/orders` | Six Lambda handlers (`api`, `worker`, `announce`, `invoice`, `mail`, `report`), the table (`store.py`), the carrier's API (`carrier.py`) |
 | `src/returns` | Eleven Lambda handlers of the return flow, its rules (`rules.py`) and the payment provider's API (`payment.py`) |
-| `tests` | The tests; `tests/mocks` has one JSON file per test with what AWS and the carrier answer. `tests/returning` has those of the return flow |
+| `src/quotes` | Five small Lambda handlers that call each other, and how they do it (`call.py`) |
+| `tests` | The tests; `tests/mocks` has one JSON file per test with what AWS and the carrier answer. `tests/returning` has those of the return flow, `tests/quoting` those of the quotes |
 | `terraform` | All AWS resources; `terraform/policies` has the IAM policy of each function |
 | `.gitlab-ci.yml` | Checks on every merge request; plan and deploy only after you set them up |
 
@@ -71,6 +74,38 @@ A api -> SQS -> B worker -> table stream -> C announce -> event bus -> D invoice
 | `test_the_last_link_tries_again_and_mails_once` | A retry of the last function without a second mail |
 | `test_step_by_step` | `delivery = "manual"`: what the world looks like between two links |
 | `test_the_chain_in_bad_weather` | Eight kinds of bad AWS weather, the same result |
+
+Each function runs with its own role. `test_a_link_cannot_borrow_a_permission` shows why: with one role for all of them,
+a permission that the last function lacks goes unnoticed, because another one has it.
+
+### One Lambda, and Lambdas that call each other
+
+```mermaid
+flowchart LR
+  C[Client] -->|POST /quotes| Q[quote]
+  Q ==>|"waits: up to 4 at once"| D[discount] --> P[(DynamoDB<br>prices)]
+  Q ==>|"waits: alias live"| T[tax]
+  Q -.->|"does not wait"| A[audit] --> R[(DynamoDB<br>quotes)]
+  N([every night]) --> L[reprice] ==> D & T
+  L -.-> A
+  L -.->|"the rest of a long list"| L
+  A & L -.->|after 3 tries| F[SQS failures]
+```
+
+The files in `tests/quoting` go from easy to hard:
+
+| File | Shows |
+|---|---|
+| `test_1_one_function.py` | One handler alone: event, context, environment, an error, a table, what stays in memory between two calls |
+| `test_2_calls_and_waits.py` | A asks B: the real B or an answer written down; B fails and the call still says 200; B is busy, breaks, or answers something else; four calls at the same time |
+| `test_3_does_not_wait.py` | A -> B -> C without waiting: the tries after one and two minutes, the note after the last one, an event twice or too late |
+| `test_4_limits.py` | 6 MB and 1 MB, a function that stops before its time is up and calls itself with the rest, and why that must end |
+| `test_5_front_doors.py` | One function behind an HTTP API, a REST API, a function URL and a load balancer |
+| `test_6_roles_and_races.py` | A role for each function, nothing missing and nothing to spare; the right function with the wrong alias; several calls at once |
+
+How `run`, `real` and `ask` work is in `tests/quoting/conftest.py`: the function that is asked runs its real code, with its
+own role. mockkit starts no Lambda environment: "in memory" means the variables of the Python module. This flow has not
+been on AWS yet. How `Invoke` answers comes from AWS's documentation and from answers recorded on AWS.
 
 ### A role with enough permissions, or one too few
 

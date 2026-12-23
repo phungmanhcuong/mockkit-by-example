@@ -1,0 +1,8 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "Price", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": ["${discount_arn}", "${tax_live_arn}"]},
+    {"Sid": "Record", "Effect": "Allow", "Action": "lambda:InvokeFunction", "Resource": "${audit_arn}"},
+    {"Sid": "Logs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "${log_group_arn}:*"}
+  ]
+}

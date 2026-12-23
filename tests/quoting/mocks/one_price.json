@@ -1,0 +1,13 @@
+{
+  "description": "DynamoDB has a price for the kettle. No table: one answer, written down.",
+  "env": {"PRICES_TABLE": "prices"},
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "plain": true,
+      "match": {"TableName": "prices", "Key": {"pk": "kettle"}},
+      "response": {"Item": {"pk": "kettle", "cents": 4200}}
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "description": "Prices and quotes in moto. Lambda takes every event that nobody waits for: 202.",
+  "env": {
+    "PRICES_TABLE": "prices",
+    "QUOTES_TABLE": "quotes",
+    "TAX_PERCENT": "{\"DE\": 19, \"SG\": 9}",
+    "DISCOUNT_FUNCTION": "discount",
+    "TAX_FUNCTION": "tax:live",
+    "AUDIT_FUNCTION": "audit"
+  },
+  "resources": {
+    "tables": {
+      "prices": [{"pk": "kettle", "cents": 4200}, {"pk": "teapot", "cents": 1900}],
+      "quotes": {"key": "id", "items": []}
+    },
+    "queues": ["failures"]
+  },
+  "aws": [
+    {
+      "name": "an event is taken",
+      "service": "lambda",
+      "operation": "Invoke",
+      "match": {"InvocationType": "Event"},
+      "response": {"StatusCode": 202},
+      "lenient": true
+    }
+  ]
+}

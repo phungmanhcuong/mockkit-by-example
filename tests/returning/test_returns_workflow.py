@@ -6,7 +6,7 @@ import boto3
 import pytest
 import returns_roles
 from botocore.exceptions import ClientError
-from conftest import ID, staff
+from returns_world import ID
 
 from returns import payment, restock, store
 
@@ -41,7 +41,7 @@ def test_a_provider_that_pays_at_once_needs_no_call(machine, workflow, refunds, 
     assert (workflow.status, claims()["status"]) == ("SUCCEEDED", "CLOSED")
 
 
-def test_a_decline_gives_the_claim_to_a_person(machine, workflow, refunds, provider_calls, claims):
+def test_a_decline_gives_the_claim_to_a_person(machine, workflow, refunds, provider_calls, claims, staff):
     refunds(PENDING)
     machine.run()
     provider_calls("declined")
@@ -83,7 +83,7 @@ def test_the_result_comes_between_two_tries(machine, workflow, refunds, provider
     mockkit.verify("POST /v1/refunds")
 
 
-def test_the_result_twice_and_then_the_opposite(machine, workflow, refunds, provider_calls, claims):
+def test_the_result_twice_and_then_the_opposite(machine, workflow, refunds, provider_calls, claims, staff):
     refunds(PENDING)
     machine.run()
     assert [provider_calls("paid"), provider_calls("paid"), provider_calls("declined")] == [204] * 3
@@ -140,7 +140,7 @@ def test_a_failed_step_takes_back_what_was_done_in_reverse_order(machine, workfl
     assert not {"token", "refund"} & set(claim)  # a new attempt starts clean
 
 
-def test_nobody_answers_for_three_days(machine, workflow, refunds, provider_calls, claims):
+def test_nobody_answers_for_three_days(machine, workflow, refunds, provider_calls, claims, staff):
     """The refund is cancelled. When the provider says "paid" after all, the staff hears of it."""
     refunds(PENDING)
     machine.run()
@@ -153,7 +153,7 @@ def test_nobody_answers_for_three_days(machine, workflow, refunds, provider_call
     assert [m["kind"] for m in staff()] == ["review", "late"]
 
 
-def test_the_undo_that_cannot_be_done_calls_for_help(machine, workflow, refunds, claims):
+def test_the_undo_that_cannot_be_done_calls_for_help(machine, workflow, refunds, claims, staff):
     """The money is gone, the goods are not in the stock. Nobody can approve this claim again."""
     no_kettles()
     refunds(PAID)

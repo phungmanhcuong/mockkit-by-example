@@ -94,7 +94,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mockkit", extras = ["moto"], git = "https://github.com/phungmanhcuong/mockkit?rev=abaf744441a351ddc212f303bc52c36bf770445f" },
+    { name = "mockkit", extras = ["moto"], git = "https://github.com/phungmanhcuong/mockkit?rev=c310a4d4182950375b213b6c5683c70cf7bd9da1" },
     { name = "mypy", specifier = ">=1.18" },
     { name = "pytest", specifier = ">=9" },
     { name = "pytest-cov", specifier = ">=7" },
@@ -485,7 +485,7 @@ wheels = [
 [[package]]
 name = "mockkit"
 version = "0.10.0"
-source = { git = "https://github.com/phungmanhcuong/mockkit?rev=abaf744441a351ddc212f303bc52c36bf770445f#abaf744441a351ddc212f303bc52c36bf770445f" }
+source = { git = "https://github.com/phungmanhcuong/mockkit?rev=c310a4d4182950375b213b6c5683c70cf7bd9da1#c310a4d4182950375b213b6c5683c70cf7bd9da1" }
 dependencies = [
     { name = "boto3" },
     { name = "jsonschema", extra = ["format-nongpl"] },
