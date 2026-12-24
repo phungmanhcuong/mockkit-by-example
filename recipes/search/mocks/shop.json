@@ -1,0 +1,6 @@
+{
+  "description": "A table with a stream, and an OpenSearch that takes signed requests only.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "SEARCH_URL": "{url}", "REJECTED_QUEUE": "{queue.rejected}"},
+  "require_sigv4": "es",
+  "resources": {"tables": {"products": {"items": [], "stream": true}}, "queues": ["rejected"]}
+}

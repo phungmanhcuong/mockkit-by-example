@@ -1,0 +1,12 @@
+{
+  "description": "One show with four free seats.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "SEATS_TABLE": "seats", "BOOKINGS_TABLE": "bookings"},
+  "resources": {
+    "tables": {
+      "seats": {"key": "pk", "sort": "sk", "items": [
+        {"pk": "hamlet", "sk": "A1"}, {"pk": "hamlet", "sk": "A2"}, {"pk": "hamlet", "sk": "A3"}, {"pk": "hamlet", "sk": "A4"}
+      ]},
+      "bookings": []
+    }
+  }
+}

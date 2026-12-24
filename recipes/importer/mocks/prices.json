@@ -1,0 +1,12 @@
+{
+  "description": "An empty table, a bucket that tells `importer` about new files under in/, and Lambda, which takes every event.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "PRICES_TABLE": "prices"},
+  "resources": {
+    "tables": {"prices": []},
+    "buckets": {"prices": {}}
+  },
+  "aws": [
+    {"name": "taken", "service": "lambda", "operation": "Invoke", "match": {"InvocationType": "Event"},
+     "response": {"StatusCode": 202}, "lenient": true}
+  ]
+}
