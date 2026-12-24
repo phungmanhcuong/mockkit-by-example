@@ -32,7 +32,7 @@ mockkit_offline = true
 
 [tool.coverage.run]
 source = ["orders", "quotes", "returns", "recipes"]
-omit = ["recipes/*/test_*.py", "recipes/conftest.py"]
+omit = ["recipes/*/test_*.py", "recipes/conftest.py", "recipes/*/conftest.py"]
 branch = true
 
 [tool.coverage.report]
@@ -49,7 +49,7 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
 "recipes/*/test_*.py" = ["S101", "S105", "S106"]
-"recipes/conftest.py" = ["S101"]
+"recipes/**/conftest.py" = ["S101"]
 
 [tool.mypy]
 strict = true

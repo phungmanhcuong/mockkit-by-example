@@ -1,0 +1,17 @@
+{
+  "description": "Only who is special is on record.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "CUSTOMERS_TABLE": "customers"
+  },
+  "resources": {
+    "tables": {
+      "customers": [
+        {
+          "pk": "sam",
+          "group": "staff"
+        }
+      ]
+    }
+  }
+}
