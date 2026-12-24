@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Effect": "Allow", "Action": ["dynamodb:BatchGetItem"], "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/products"},
+    {"Effect": "Allow", "Action": ["dynamodb:GetItem"], "Resource": ["arn:aws:dynamodb:us-east-1:123456789012:table/customers", "arn:aws:dynamodb:us-east-1:123456789012:table/vouchers", "arn:aws:dynamodb:us-east-1:123456789012:table/orders"]},
+    {"Effect": "Allow", "Action": ["dynamodb:PutItem", "dynamodb:UpdateItem"], "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/orders"},
+    {"Effect": "Allow", "Action": ["dynamodb:UpdateItem"], "Resource": ["arn:aws:dynamodb:us-east-1:123456789012:table/stock", "arn:aws:dynamodb:us-east-1:123456789012:table/vouchers"]},
+    {"Effect": "Allow", "Action": ["dynamodb:DeleteItem", "dynamodb:PutItem"], "Resource": "arn:aws:dynamodb:us-east-1:123456789012:table/reservations"},
+    {"Effect": "Allow", "Action": ["ssm:GetParameter"], "Resource": "arn:aws:ssm:us-east-1:123456789012:parameter/shop/payment-key"},
+    {"Effect": "Allow", "Action": ["events:PutEvents"], "Resource": "arn:aws:events:us-east-1:123456789012:event-bus/shop"},
+    {"Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "arn:aws:logs:us-east-1:123456789012:log-group:/aws/lambda/app:*"}
+  ]
+}

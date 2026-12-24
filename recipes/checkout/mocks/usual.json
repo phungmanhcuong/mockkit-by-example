@@ -1,0 +1,53 @@
+{
+  "description": "What the two companies and the key store usually say. Loaded last: what a test says comes first.",
+  "aws": [
+    {
+      "service": "ssm",
+      "operation": "GetParameter",
+      "match": {
+        "Name": "/shop/payment-key",
+        "WithDecryption": true
+      },
+      "response": {
+        "Parameter": {
+          "Value": "key-1"
+        }
+      },
+      "lenient": true
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "path": "/carrier/rates",
+      "json": {
+        "cents": 590
+      },
+      "lenient": true
+    },
+    {
+      "method": "POST",
+      "path": "/pay/charges",
+      "match": {
+        "headers": {
+          "authorization": "Bearer key-1"
+        }
+      },
+      "status": 201,
+      "json": {},
+      "lenient": true
+    },
+    {
+      "method": "POST",
+      "path": "/pay/refunds",
+      "match": {
+        "headers": {
+          "authorization": "Bearer key-1"
+        }
+      },
+      "status": 201,
+      "json": {},
+      "lenient": true
+    }
+  ]
+}

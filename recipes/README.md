@@ -1,6 +1,7 @@
 # Recipes
 
-Twelve Lambda functions that are hard to get right, each complete in its own folder. Copy one and change it.
+Thirteen Lambda functions that are hard to get right, each complete in its own folder. Copy one and change it.
+Is yours spread over many files? Start with [checkout](#one-function-in-many-files).
 
 | File | Holds |
 |---|---|
@@ -31,7 +32,50 @@ uv run pytest recipes --mockkit-weather=rough
 | [saga](saga/app.py) | Stock, payment and parcel for one order | It dies between any two steps, a company says no, an answer is lost | An SQS poller in a story, faults, `weather="rough"` |
 | [moves](moves/app.py) | Books stock movements in order | One fails and takes the good ones behind it along, a movement comes twice | A FIFO queue in a story, `messages` |
 | [athena](athena/app.py) | A report from a slow query | It takes too long, fails, comes twice; empty cells | Stubs for a job and its states, `strict_pages`, the clock |
+| [checkout](checkout/app.py) | An order: price, voucher, stock, payment, in many files that three functions share | See [below](#one-function-in-many-files) | `include`, `*.cases.json`, `create_autospec`, `as_role`, `clock.frozen()` |
 | [stack](stack/app.py) | Empties a bucket before CloudFormation deletes it | No answer, files that stay, too many files, somebody else's bucket | Stubs in front of moto, faults, a role without one action |
+
+## One function in many files
+
+`checkout` is one Lambda function whose code is split by subject. Two more functions use the same files: `cancel` takes
+an order back, `sweep` gives up orders that nobody finished.
+
+```mermaid
+flowchart TB
+  subgraph H[the handlers: the order of the work]
+    app & cancel & sweep
+  end
+  subgraph P[the parts: one subject each, they do not know each other]
+    catalog & customers & shipping & vouchers & stock & payment & orders & news
+  end
+  subgraph R[the rules: no AWS, no clock]
+    basket & pricing & money
+  end
+  app --> P
+  app --> R
+  cancel & sweep --> orders
+  app & cancel & sweep --> undo --> payment & stock & vouchers
+```
+
+The tests have three levels. A mistake should fail on the lowest one that can see it:
+
+| Level | What is real | What it finds | Tests |
+|---|---|---|---|
+| 1. A file alone | One file, and only its own tables or its own company | Wrong rules, wrong answers of AWS or of a company, doing it twice | `test_money.py`, `pricing.cases.json` (no Python at all), `test_basket.py`, `test_catalog_and_customers.py`, `test_shipping.py`, `test_vouchers_and_stock.py`, `test_payment.py`, `test_orders.py`, `test_news_and_undo.py` |
+| 2. The handler alone | `app.py` and the rules; the parts are replaced | The wrong order of the work, a "no" that does not stop it | `test_app_alone.py` |
+| 3. All together | All files, tables and companies | Files that do not fit: grams against kilograms, a refund that names another charge, a stop between two files | `test_app_together.py`, `test_cancel_and_sweep.py` |
+| The borders | The text of the files | `stock` starts to import `payment`; a function without a variable it needs now | `test_borders.py` |
+
+What helps:
+
+- **One mock file for each part**, and `shop.json`, which only includes them. A test of `stock` has the table `stock` and no
+  other: if the file reads something else, the test fails.
+- **`create_autospec` for replaced files.** It knows the real functions. A plain `Mock` stays green when a neighbour changes.
+- **Empty the memory of all files between two tests**, not only that of `app.py`: `load_anew` in `checkout/conftest.py`. Also
+  between two functions: on AWS they do not share a memory.
+- **A role for each function.** Shared files can do more than each function may.
+- **Let it die between any two files** (`test_it_dies_and_the_customer_sends_again`): before and after each step, then the
+  same request again.
 
 ## How they work
 
@@ -74,6 +118,10 @@ flowchart LR
   try, and all of them end in the dead-letter queue. `moves` takes the bad one out itself.
 - **`except client.exceptions.X` works only with the client that made the call.** Two threads that ask a `@cache`d
   function for a client at the same moment get two. Keep the client in a variable, and make it before the threads start.
+
+- **A mistake between two files shows only when both are real.** While `checkout` was written, each file passed its own
+  tests. Together, in rough weather and with two clicks at once, a voucher was refused because the customer's own order
+  had used it, and `sweep` needed a permission that only a shared file asks for.
 
 ## What they are not
 

@@ -1,0 +1,8 @@
+{
+  "description": "The address and the key of the payment company. What it answers is up to the test.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "PAYMENT_URL": "{url}/pay",
+    "PAYMENT_KEY": "/shop/payment-key"
+  }
+}
