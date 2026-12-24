@@ -57,5 +57,5 @@ flowchart LR
 - After one bad night, `last_error` names the old error for as long as the Lambda environment lives.
 - In `old_orders`, 100 pieces cost less than 99. In `old_export`, one name with an `Ł` stops the export of the whole day.
 
-The full guide is in mockkit: [code without tests](https://github.com/phungmanhcuong/mockkit/blob/88b6c5b9dce9cf5bb41eeef198ade87de9f151f1/docs/legacy.md). What to aim
+The full guide is in mockkit: [code without tests](https://github.com/phungmanhcuong/mockkit/blob/main/docs/legacy.md). What to aim
 for when cleaning: [blueprint](../blueprint/README.md).
