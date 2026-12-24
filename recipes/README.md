@@ -1,6 +1,6 @@
 # Recipes
 
-Thirteen Lambda functions that are hard to get right, each complete in its own folder. Copy one and change it.
+Fourteen Lambda functions that are hard to get right, each complete in its own folder. Copy one and change it.
 Is yours spread over many files? Start with [checkout](#one-function-in-many-files).
 
 | File | Holds |
@@ -8,7 +8,7 @@ Is yours spread over many files? Start with [checkout](#one-function-in-many-fil
 | `app.py` | The function, about 100 lines |
 | `role.json` | Its IAM role. The last test of each recipe shows that nothing in it is missing or to spare |
 | `test_<name>.py` | The tests. Read the names first: they are the list of what can go wrong |
-| `mocks/*.json` | What is there before a test starts: tables, queues, buckets, addresses |
+| `mocks/*.json` | What is there before a test starts: tables, queues, buckets, addresses. In `reminders` they are [Jsonnet](#mock-files-in-jsonnet) |
 
 `conftest.py` has what all share: `run(event)` calls the function with its role and with an empty memory.
 
@@ -32,6 +32,7 @@ uv run pytest recipes --mockkit-weather=rough
 | [saga](saga/app.py) | Stock, payment and parcel for one order | It dies between any two steps, a company says no, an answer is lost | An SQS poller in a story, faults, `weather="rough"` |
 | [moves](moves/app.py) | Books stock movements in order | One fails and takes the good ones behind it along, a movement comes twice | A FIFO queue in a story, `messages` |
 | [athena](athena/app.py) | A report from a slow query | It takes too long, fails, comes twice; empty cells | Stubs for a job and its states, `strict_pages`, the clock |
+| [reminders](reminders/app.py) | Each night, a letter to everybody whose invoice is late | A letter comes twice, the list has several pages, it is paid meanwhile, time runs out | Mock files in Jsonnet, `values`, `*.cases.jsonnet`, `meet` |
 | [checkout](checkout/app.py) | An order: price, voucher, stock, payment, in many files that three functions share | See [below](#one-function-in-many-files) | `include`, `*.cases.json`, `create_autospec`, `as_role`, `clock.frozen()` |
 | [stack](stack/app.py) | Empties a bucket before CloudFormation deletes it | No answer, files that stay, too many files, somebody else's bucket | Stubs in front of moto, faults, a role without one action |
 
@@ -76,6 +77,23 @@ What helps:
 - **A role for each function.** Shared files can do more than each function may.
 - **Let it die between any two files** (`test_it_dies_and_the_customer_sends_again`): before and after each step, then the
   same request again.
+
+## Mock files in Jsonnet
+
+[Jsonnet](https://jsonnet.org) is JSON with variables, functions and loops. `reminders` uses it because its tests need much
+similar data:
+
+| File | What it saves |
+|---|---|
+| [`mocks/shop.jsonnet`](reminders/mocks/shop.jsonnet) | One file for 18 tests. Each says what is different: `values={"days": 14, "language": "de"}` |
+| [`mocks/many.jsonnet`](reminders/mocks/many.jsonnet) | 120 invoices as the content of a table and as three pages: a few lines that become 2,070 lines of JSON |
+| [`mocks/shop.libsonnet`](reminders/mocks/shop.libsonnet) | The functions both use, such as `invoice(...)` and `pages(...)` |
+| [`letters.cases.jsonnet`](reminders/letters.cases.jsonnet) | The day before, on and after each limit. A new letter is one more line |
+
+See what a file becomes: `uv run mockkit render recipes/reminders/mocks/shop.jsonnet --value days=14`
+
+**When plain JSON is better:** the file is short and one test uses it. JSON has nothing to learn, and `--mockkit-fill`
+and `--mockkit-record` write it for you; they do not write Jsonnet. That is why the other recipes use JSON.
 
 ## How they work
 
@@ -129,5 +147,5 @@ flowchart LR
   from moto and from the answers mockkit was checked with.
 - mockkit starts no Lambda environment, runs no SQL and no model: a test gives the answers.
 - Two actions are in the roles though mockkit cannot check them: `es:ESHttpPost` (a plain web request) and
-  `execute-api:ManageConnections`. The tests say so.
+  `execute-api:ManageConnections`. The tests say so. Of `ses:SendEmail` it checks the action, not the address.
 - `accounts` needs PyMySQL and `login` needs cryptography. Lambda does not bring them: put them into the package or a layer.

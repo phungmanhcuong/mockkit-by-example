@@ -1,0 +1,10 @@
+{
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "GetItem",
+      "match": {"Key": {"pk": {"S": "kettle"}}, "TableName": "prices"},
+      "response": {"Item": {"cents": {"N": "4200"}, "pk": {"S": "kettle"}}}
+    }
+  ]
+}
