@@ -9,7 +9,7 @@ dependencies = ["boto3>=1.40", "urllib3>=2"]
 [dependency-groups]
 dev = [
     "cryptography>=45",  # recipes/login; as pymysql below
-    "mockkit[moto,jsonnet] @ git+https://github.com/phungmanhcuong/mockkit@ad5a27c99bda6ee75e59a007725371f7c52ae468",
+    "mockkit[moto,jsonnet] @ git+https://github.com/phungmanhcuong/mockkit@88b6c5b9dce9cf5bb41eeef198ade87de9f151f1",
     "mypy>=1.18",
     "pymysql>=1.1",  # recipes/accounts; on Lambda it goes into the package or a layer
     "pytest>=9",
@@ -23,16 +23,16 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "recipes"]
-pythonpath = ["src", "tests", "recipes"]
+testpaths = ["tests", "recipes", "legacy", "blueprint/tests"]
+pythonpath = ["src", "tests", "recipes", "legacy", "blueprint/src", "blueprint/tests"]
 addopts = "--strict-markers --strict-config"
 xfail_strict = true
 filterwarnings = ["error", "ignore::DeprecationWarning:botocore.*", "ignore::DeprecationWarning:moto.*"]
 mockkit_offline = true
 
 [tool.coverage.run]
-source = ["orders", "quotes", "returns", "recipes"]
-omit = ["recipes/*/test_*.py", "recipes/conftest.py", "recipes/*/conftest.py"]
+source = ["orders", "quotes", "returns", "recipes", "legacy", "giftcards"]
+omit = ["recipes/*/test_*.py", "recipes/conftest.py", "recipes/*/conftest.py", "legacy/*/test_*.py", "legacy/conftest.py"]
 branch = true
 
 [tool.coverage.report]
@@ -42,6 +42,7 @@ show_missing = true
 [tool.ruff]
 line-length = 110
 target-version = "py313"
+extend-exclude = ["legacy/*/app.py"]  # old code, messy on purpose: nobody formats it before it has tests
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
@@ -49,13 +50,15 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
 "recipes/*/test_*.py" = ["S101", "S105", "S106"]
+"blueprint/tests/*" = ["S101", "S105", "S106"]
+"legacy/**" = ["S101", "S105", "S106", "S608"]
 "recipes/**/conftest.py" = ["S101"]
 
 [tool.mypy]
 strict = true
-files = ["src", "recipes"]
+files = ["src", "recipes", "blueprint/src"]
 exclude = ["/test_[^/]*\\.py$", "/conftest\\.py$"]
-mypy_path = "src:recipes"
+mypy_path = "src:recipes:blueprint/src"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]

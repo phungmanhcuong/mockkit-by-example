@@ -26,3 +26,4 @@ If you changed `terraform/`, also run the Terraform line in the [README](README.
 - **A recipe is complete in its folder**: `app.py` (and its other files), `role.json`, `test_<name>.py`, `mocks`. It shares only
   `recipes/conftest.py`, and it needs a row in [recipes/README.md](recipes/README.md).
 - **An expected failure stays strict.** `xfail` tests describe known gaps; when one starts to pass, remove the mark.
+- **Do not clean `legacy/*/app.py`.** They are messy on purpose; the cleaned one is next to it.

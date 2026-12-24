@@ -1,0 +1,5 @@
+{
+  "description": "The card, and a shop where order o-1 costs 30.00.",
+  "include": "cards.json",
+  "http": [{"path": "/orders/o-1", "json": {"due_cents": 3000}, "lenient": true}]
+}

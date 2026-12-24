@@ -99,7 +99,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "cryptography", specifier = ">=45" },
-    { name = "mockkit", extras = ["moto", "jsonnet"], git = "https://github.com/phungmanhcuong/mockkit?rev=ad5a27c99bda6ee75e59a007725371f7c52ae468" },
+    { name = "mockkit", extras = ["moto", "jsonnet"], git = "https://github.com/phungmanhcuong/mockkit?rev=88b6c5b9dce9cf5bb41eeef198ade87de9f151f1" },
     { name = "mypy", specifier = ">=1.18" },
     { name = "pymysql", specifier = ">=1.1" },
     { name = "pytest", specifier = ">=9" },
@@ -513,7 +513,7 @@ wheels = [
 [[package]]
 name = "mockkit"
 version = "0.10.0"
-source = { git = "https://github.com/phungmanhcuong/mockkit?rev=ad5a27c99bda6ee75e59a007725371f7c52ae468#ad5a27c99bda6ee75e59a007725371f7c52ae468" }
+source = { git = "https://github.com/phungmanhcuong/mockkit?rev=88b6c5b9dce9cf5bb41eeef198ade87de9f151f1#88b6c5b9dce9cf5bb41eeef198ade87de9f151f1" }
 dependencies = [
     { name = "boto3" },
     { name = "jsonschema", extra = ["format-nongpl"] },

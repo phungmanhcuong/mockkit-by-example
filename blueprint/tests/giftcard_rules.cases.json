@@ -1,0 +1,15 @@
+{
+  "call": "rules_as_json:redeem",
+  "cases": [
+    {"name": "the card pays all", "input": [5000, 3000], "output": {"paid": 3000, "left": 2000}},
+    {"name": "the card pays a part", "input": [2000, 3000], "output": {"paid": 2000, "left": 0}},
+    {"name": "to the last cent", "input": [3000, 3000], "output": {"paid": 3000, "left": 0}},
+    {"name": "on its last day", "input": {"args": [5000, 3000], "kwargs": {"today": "2027-06-30"}}, "output": {"paid": 3000, "left": 2000}},
+    {"name": "a day later", "input": {"args": [5000, 3000], "kwargs": {"today": "2027-07-01"}}, "raises": {"type": "Refused", "match": "ended on 2027-06-30"}},
+    {"name": "an empty card", "input": [0, 3000], "raises": {"type": "Refused", "match": "empty"}},
+    {"name": "the smallest order", "input": [5000, 100], "output": {"paid": 100, "left": 4900}},
+    {"name": "an order that is too small", "input": [5000, 99], "raises": {"type": "Refused", "match": "too small"}},
+    {"name": "the same order again", "input": {"args": [2000, 3000], "kwargs": {"used_for": {"o-1": 700}}}, "output": {"paid": 700, "left": 2000}},
+    {"name": "the same order again, after the last day", "input": {"args": [0, 3000], "kwargs": {"used_for": {"o-1": 700}, "today": "2030-01-01"}}, "output": {"paid": 700, "left": 0}}
+  ]
+}
