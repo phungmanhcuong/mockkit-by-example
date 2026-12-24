@@ -1,0 +1,4 @@
+{
+  "include": "table.jsonnet",
+  "resources": {"tables": {"prices": [{"pk": "kettle", "cents": 4200}]}}
+}

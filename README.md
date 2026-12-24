@@ -1,9 +1,9 @@
 # mockkit by example
 
-898 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
+935 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
 an AWS account and without a network. New here? Start with
 `tests/quoting/test_1_one_function.py`, then `test_a_starts_b_starts_c` in `tests/test_chain.py`. Looking for a hard
-Lambda function like yours? [recipes](recipes/README.md) has thirteen, each in a folder of its own.
+Lambda function like yours? [recipes](recipes/README.md) has fourteen, each in a folder of its own.
 Is your function split into many files? See [One function in many files](recipes/README.md#one-function-in-many-files).
 
 The project is a small order service: an HTTP API takes orders, and a chain of functions ships, announces, invoices and
@@ -37,7 +37,7 @@ flowchart LR
 | `src/returns` | Eleven Lambda handlers of the return flow, its rules (`rules.py`) and the payment provider's API (`payment.py`) |
 | `src/quotes` | Five small Lambda handlers that call each other, and how they do it (`call.py`) |
 | `tests` | The tests; `tests/mocks` has one JSON file per test with what AWS and the carrier answer. `tests/returning` has those of the return flow, `tests/quoting` those of the quotes |
-| `recipes` | Thirteen hard Lambda functions on their own: one in many files, a model with tools, a MySQL transaction, and more |
+| `recipes` | Fourteen hard Lambda functions on their own: one in many files, a model with tools, a MySQL transaction, and more |
 | `terraform` | All AWS resources; `terraform/policies` has the IAM policy of each function |
 | `.gitlab-ci.yml` | Checks on every merge request; plan and deploy only after you set them up |
 
@@ -160,7 +160,7 @@ flowchart LR
 `machine.py` runs `terraform/workflows/refund.asl.json` with the real functions, because mockkit answers the calls of
 Step Functions but runs no workflow. It is a small imitation of the states we use. This flow has not been on AWS yet.
 
-### Thirteen recipes
+### Fourteen recipes
 
 | [Recipe](recipes/README.md) | One hard thing it shows |
 |---|---|
@@ -177,6 +177,7 @@ Step Functions but runs no workflow. It is a small imitation of the states we us
 | `moves` | A FIFO queue, and what one bad message does to the good ones behind it |
 | `athena` | A slow query: wait, stop in time, read the pages |
 | `stack` | A CloudFormation resource that must always answer |
+| `reminders` | Letters each night, none of them twice; its mock files are written in Jsonnet |
 
 ### One feature at a time
 
@@ -196,6 +197,7 @@ Step Functions but runs no workflow. It is a small imitation of the states we us
 | An outside system: wrong answers, redirects, lost answers, HTTPS | `test_external.py` |
 | Several functions at the same moment, with a race that happens every time | `test_concurrent.py` |
 | A MySQL server that breaks in the middle of a transaction | `recipes/accounts` |
+| **Mock files in Jsonnet**: loops, functions, one file for many tests | `test_jsonnet.py`, `recipes/reminders` ([when it helps](recipes/README.md#mock-files-in-jsonnet)) |
 | Mock files put together from smaller ones (`include`) | `recipes/checkout/mocks/shop.json` |
 | OpenSearch: `_bulk`, errors of single documents, signatures | `recipes/search` |
 | The clock of the test for the code, too (`mockkit.clock.frozen`) | `recipes/seats`, `recipes/login` |

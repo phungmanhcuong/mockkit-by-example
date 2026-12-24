@@ -80,7 +80,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "cryptography" },
-    { name = "mockkit", extra = ["moto"] },
+    { name = "mockkit", extra = ["jsonnet", "moto"] },
     { name = "mypy" },
     { name = "pymysql" },
     { name = "pytest" },
@@ -99,7 +99,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "cryptography", specifier = ">=45" },
-    { name = "mockkit", extras = ["moto"], git = "https://github.com/phungmanhcuong/mockkit?rev=c310a4d4182950375b213b6c5683c70cf7bd9da1" },
+    { name = "mockkit", extras = ["moto", "jsonnet"], git = "https://github.com/phungmanhcuong/mockkit?rev=ad5a27c99bda6ee75e59a007725371f7c52ae468" },
     { name = "mypy", specifier = ">=1.18" },
     { name = "pymysql", specifier = ">=1.1" },
     { name = "pytest", specifier = ">=9" },
@@ -330,6 +330,17 @@ wheels = [
 ]
 
 [[package]]
+name = "gojsonnet"
+version = "0.22.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f6/b4/446bd29ddde73dc1009a836dc9f3644b6722173f3d091bb31238962cbebe/gojsonnet-0.22.0.tar.gz", hash = "sha256:b00f09e019d403fc5fb0e691e043115dd84548e055c018638e22b6b7e9829d09", size = 581887, upload-time = "2026-03-24T16:10:24.206Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ff/49/01b506c2d80785454af7c270d64acc2d4896c302a897f1d6ae1d595ed0f3/gojsonnet-0.22.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:64cf34e33e64879d4a2ef33dba70558f489433af96f0e6a218e875c285e04c29", size = 2125478, upload-time = "2026-03-24T16:10:04.444Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/f4/c19cf7fcad9bbdfc24eae883ff907aaeea123dce8326961f8e61a68f303c/gojsonnet-0.22.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:21237943720bae64672ec9eb3631704ec90380b95fdcdb37e352db3ce4b5b4d6", size = 3604981, upload-time = "2026-03-24T16:10:06.264Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/bb/3525b7aec0ab083e38267e822402ab34c6476ea6a382fb513c2a6a2d47a8/gojsonnet-0.22.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f8612fc9c7a4e81e33899d5dfb49d747f8660051ddd6bd8b9e22679bae67f902", size = 3835280, upload-time = "2026-03-24T16:10:07.779Z" },
+]
+
+[[package]]
 name = "idna"
 version = "3.22"
 source = { registry = "https://pypi.org/simple" }
@@ -366,6 +377,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d3/59/322338183ecda247fb5d1763a6cbe46eff7222eaeebafd9fa65d4bf5cb11/jmespath-1.1.0.tar.gz", hash = "sha256:472c87d80f36026ae83c6ddd0f1d05d4e510134ed462851fd5f754c8c3cbb88d", size = 27377, upload-time = "2026-01-22T16:35:26.279Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl", hash = "sha256:a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64", size = 20419, upload-time = "2026-01-22T16:35:24.919Z" },
+]
+
+[[package]]
+name = "jsonnet"
+version = "0.22.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bd/90/b35ecd8d60c910874a645d153d4084e07950bc746b4e77dbbe54e199d1cf/jsonnet-0.22.0.tar.gz", hash = "sha256:eae5d9bf23c778baad39390f88c13c03b2090dfb5dfa148d6e217df8c1448258", size = 529697, upload-time = "2026-03-24T14:51:45.956Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/90/b1/91bd98399359b255b906cfce28d898d96d52348e37502859ccb469c083fa/jsonnet-0.22.0-cp38-abi3-win_amd64.whl", hash = "sha256:46df8787b30b001b39d9d551b3d85892d99a699cf3311a63f7bcef080d8a18ff", size = 305494, upload-time = "2026-03-24T14:51:44.272Z" },
 ]
 
 [[package]]
@@ -493,7 +513,7 @@ wheels = [
 [[package]]
 name = "mockkit"
 version = "0.10.0"
-source = { git = "https://github.com/phungmanhcuong/mockkit?rev=c310a4d4182950375b213b6c5683c70cf7bd9da1#c310a4d4182950375b213b6c5683c70cf7bd9da1" }
+source = { git = "https://github.com/phungmanhcuong/mockkit?rev=ad5a27c99bda6ee75e59a007725371f7c52ae468#ad5a27c99bda6ee75e59a007725371f7c52ae468" }
 dependencies = [
     { name = "boto3" },
     { name = "jsonschema", extra = ["format-nongpl"] },
@@ -503,6 +523,10 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+jsonnet = [
+    { name = "gojsonnet", marker = "sys_platform != 'win32'" },
+    { name = "jsonnet", marker = "sys_platform == 'win32'" },
+]
 moto = [
     { name = "moto", extra = ["dynamodb", "events", "s3"] },
 ]
