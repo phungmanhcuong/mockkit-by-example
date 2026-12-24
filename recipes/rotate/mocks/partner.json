@@ -1,0 +1,4 @@
+{
+  "description": "The partner knows the key in use. A test says from when on it knows the next one.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "PARTNER_URL": "{url}"}
+}

@@ -1,0 +1,8 @@
+{
+  "description": "A FIFO queue with a second one for what is wrong, and stock from before the first movement.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "STOCK_TABLE": "stock", "REFUSED_QUEUE": "{queue.refused.fifo}"},
+  "resources": {
+    "tables": {"stock": [{"pk": "kettle", "qty": 0}, {"pk": "mug", "qty": 10}]},
+    "queues": ["moves.fifo", "refused.fifo"]
+  }
+}

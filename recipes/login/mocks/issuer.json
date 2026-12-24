@@ -1,0 +1,4 @@
+{
+  "description": "The company that signs the tokens. Its address is the local server of mockkit.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "ISSUER": "{url}", "AUDIENCE": "shop"}
+}

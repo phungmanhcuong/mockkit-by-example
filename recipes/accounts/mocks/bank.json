@@ -1,0 +1,17 @@
+{
+  "description": "The database speaks MySQL but runs no SQL. What it usually answers is in usual.json.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "DB_SECRET": "bank-login",
+    "DB_HOST": "{mysql_host}",
+    "DB_PORT": "{mysql_port}"
+  },
+  "mysql_server": {
+    "users": {
+      "bank": {
+        "password": "first"
+      }
+    },
+    "open_transactions": "note"
+  }
+}

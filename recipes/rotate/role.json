@@ -1,0 +1,12 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["secretsmanager:DescribeSecret", "secretsmanager:GetSecretValue", "secretsmanager:PutSecretValue", "secretsmanager:UpdateSecretVersionStage"],
+      "Resource": "arn:aws:secretsmanager:us-east-1:123456789012:secret:partner-key-??????"
+    },
+    {"Effect": "Allow", "Action": ["secretsmanager:GetRandomPassword"], "Resource": "*"},
+    {"Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "arn:aws:logs:us-east-1:123456789012:log-group:/aws/lambda/rotate:*"}
+  ]
+}

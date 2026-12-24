@@ -1,0 +1,62 @@
+{
+  "description": "Ann has 100.00, Bob 5.00, and every statement goes well. Loaded last, so the answers of a test come first.",
+  "aws": [
+    {
+      "name": "the login",
+      "service": "secretsmanager",
+      "operation": "GetSecretValue",
+      "match": {
+        "SecretId": "bank-login"
+      },
+      "response": {
+        "SecretString": "{\"username\": \"bank\", \"password\": \"first\"}"
+      },
+      "lenient": true
+    }
+  ],
+  "mysql": [
+    {
+      "name": "both accounts",
+      "sql": "SELECT id, cents FROM accounts WHERE id IN ('ann', 'bob') ORDER BY id FOR UPDATE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "cents",
+          "type": "BIGINT"
+        }
+      ],
+      "rows": [
+        [
+          "ann",
+          10000
+        ],
+        [
+          "bob",
+          500
+        ]
+      ],
+      "lenient": true
+    },
+    {
+      "name": "on record",
+      "sql_regex": "^INSERT INTO transfers",
+      "affected_rows": 1,
+      "lenient": true
+    },
+    {
+      "name": "taken",
+      "sql_regex": "^UPDATE accounts SET cents = cents - ",
+      "affected_rows": 1,
+      "lenient": true
+    },
+    {
+      "name": "given",
+      "sql_regex": "^UPDATE accounts SET cents = cents \\+ ",
+      "affected_rows": 1,
+      "lenient": true
+    }
+  ]
+}

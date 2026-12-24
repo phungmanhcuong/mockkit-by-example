@@ -8,26 +8,31 @@ dependencies = ["boto3>=1.40", "urllib3>=2"]
 
 [dependency-groups]
 dev = [
+    "cryptography>=45",  # recipes/login; as pymysql below
     "mockkit[moto] @ git+https://github.com/phungmanhcuong/mockkit@c310a4d4182950375b213b6c5683c70cf7bd9da1",
     "mypy>=1.18",
+    "pymysql>=1.1",  # recipes/accounts; on Lambda it goes into the package or a layer
     "pytest>=9",
     "pytest-cov>=7",
     "ruff>=0.14",
+    "time-machine>=3.6",  # the clock of the test for the code, too
+    "types-pymysql>=1.1",
 ]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src", "tests"]
+testpaths = ["tests", "recipes"]
+pythonpath = ["src", "tests", "recipes"]
 addopts = "--strict-markers --strict-config"
 xfail_strict = true
 filterwarnings = ["error", "ignore::DeprecationWarning:botocore.*", "ignore::DeprecationWarning:moto.*"]
 mockkit_offline = true
 
 [tool.coverage.run]
-source = ["orders", "quotes", "returns"]
+source = ["orders", "quotes", "returns", "recipes"]
+omit = ["recipes/*/test_*.py", "recipes/conftest.py"]
 branch = true
 
 [tool.coverage.report]
@@ -43,11 +48,15 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
+"recipes/*/test_*.py" = ["S101", "S105", "S106"]
+"recipes/conftest.py" = ["S101"]
 
 [tool.mypy]
 strict = true
-files = ["src"]
-mypy_path = "src"
+files = ["src", "recipes"]
+exclude = ["/test_[^/]*\\.py$", "/conftest\\.py$"]
+mypy_path = "src:recipes"
+explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 module = ["boto3.*", "botocore.*"]

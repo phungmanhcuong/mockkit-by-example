@@ -1,0 +1,14 @@
+{
+  "description": "Five kettles, a queue of orders, and two companies on the local server of mockkit.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "STOCK_TABLE": "stock",
+    "SAGAS_TABLE": "sagas",
+    "PAYMENT_URL": "{url}/pay",
+    "PARCEL_URL": "{url}/post"
+  },
+  "resources": {
+    "tables": {"stock": [{"pk": "kettle", "qty": 5, "held": {}}], "sagas": []},
+    "queues": ["orders"]
+  }
+}
