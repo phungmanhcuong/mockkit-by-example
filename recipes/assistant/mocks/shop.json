@@ -1,0 +1,21 @@
+{
+  "description": "Ann has a cheap and a dear order, both delivered. The third order is Bob's.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "MODEL_ID": "example.model-v1:0",
+    "ORDERS_TABLE": "orders",
+    "CHATS_TABLE": "chats",
+    "APPROVALS_QUEUE": "{queue.approvals}"
+  },
+  "resources": {
+    "tables": {
+      "orders": [
+        {"pk": "o-1", "customer": "ann", "status": "DELIVERED", "cents": 4200},
+        {"pk": "o-2", "customer": "ann", "status": "DELIVERED", "cents": 90000},
+        {"pk": "o-3", "customer": "bob", "status": "DELIVERED", "cents": 1900}
+      ],
+      "chats": []
+    },
+    "queues": ["approvals"]
+  }
+}

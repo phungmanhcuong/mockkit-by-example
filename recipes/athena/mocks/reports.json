@@ -1,0 +1,11 @@
+{
+  "description": "A bucket and a topic. What Athena answers is up to each test.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "DATABASE": "shop",
+    "WORKGROUP": "reports",
+    "REPORTS_BUCKET": "reports",
+    "NEWS_TOPIC": "{topic.news}"
+  },
+  "resources": {"buckets": {"reports": {}}, "topics": ["news"]}
+}

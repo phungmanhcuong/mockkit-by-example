@@ -1,0 +1,17 @@
+{
+  "description": "Ann, Bob and Cem are in the kitchen, Dora is in the garden.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "CONNECTIONS_TABLE": "connections"},
+  "resources": {
+    "tables": {
+      "connections": {
+        "gsi": {"by-room": {"key": "room"}},
+        "items": [
+          {"pk": "c-ann", "room": "kitchen", "name": "Ann"},
+          {"pk": "c-bob", "room": "kitchen", "name": "Bob"},
+          {"pk": "c-cem", "room": "kitchen", "name": "Cem"},
+          {"pk": "c-dora", "room": "garden", "name": "Dora"}
+        ]
+      }
+    }
+  }
+}
