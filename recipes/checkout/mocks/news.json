@@ -1,0 +1,25 @@
+{
+  "description": "The company's event bus, with a queue behind it to look at.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "BUS": "shop"
+  },
+  "resources": {
+    "queues": [
+      "heard"
+    ],
+    "rules": {
+      "all": {
+        "bus": "shop",
+        "pattern": {
+          "source": [
+            "shop"
+          ]
+        },
+        "to": [
+          "heard"
+        ]
+      }
+    }
+  }
+}

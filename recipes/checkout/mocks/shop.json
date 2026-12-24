@@ -1,0 +1,13 @@
+{
+  "description": "The whole shop: the mock file of each part. A new part is one more line.",
+  "include": [
+    "catalog.json",
+    "customers.json",
+    "vouchers.json",
+    "stock.json",
+    "payment.json",
+    "shipping.json",
+    "orders.json",
+    "news.json"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "description": "One of each kind. The tests start at 1798142400 (24 December 2026, 20:00 UTC).",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "VOUCHERS_TABLE": "vouchers"
+  },
+  "resources": {
+    "tables": {
+      "vouchers": [
+        {
+          "pk": "TEN",
+          "percent": 10,
+          "until": 1800000000
+        },
+        {
+          "pk": "FIVE",
+          "cents": 500,
+          "min": 3000,
+          "until": 1800000000
+        },
+        {
+          "pk": "OLD",
+          "percent": 50,
+          "until": 1700000000
+        },
+        {
+          "pk": "USED",
+          "percent": 50,
+          "until": 1800000000,
+          "used_by": "o-0"
+        }
+      ]
+    }
+  }
+}

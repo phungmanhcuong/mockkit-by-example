@@ -1,0 +1,55 @@
+{
+  "call": "checkout.pricing:total",
+  "cases": [
+    {
+      "name": "two things and the shipping",
+      "input": [[{"cents": 4200, "qty": 1}, {"cents": 700, "qty": 2}], "DE", "normal", null, 590],
+      "output": {"lines": [4200, 1400], "discount": 0, "shipping": 590, "tax": 988, "total": 6190}
+    },
+    {
+      "name": "ten of one thing are cheaper, nine are not",
+      "input": [[{"cents": 700, "qty": 10}, {"cents": 300, "qty": 9}], "US", "normal", null, 1490],
+      "output": {"lines": [6650, 2700], "discount": 350, "shipping": 1490, "tax": 0, "total": 10840}
+    },
+    {
+      "name": "from 100.00 on the shipping is free",
+      "input": [[{"cents": 5000, "qty": 2}], "US", "normal", null, 1490],
+      "output": {"lines": [10000], "discount": 0, "shipping": 0, "tax": 0, "total": 10000}
+    },
+    {
+      "name": "the discount can cost the free shipping",
+      "input": [[{"cents": 5000, "qty": 2}], "US", "normal", {"cents": 1}, 1490],
+      "output": {"lines": [9999], "discount": 1, "shipping": 1490, "tax": 0, "total": 11489}
+    },
+    {
+      "name": "a voucher in percent is split over the lines",
+      "input": [[{"cents": 4200, "qty": 2}, {"cents": 700, "qty": 1}], "DE", "normal", {"percent": 10}, 590],
+      "output": {"lines": [7560, 630], "discount": 910, "shipping": 590, "tax": 1402, "total": 8780}
+    },
+    {
+      "name": "a voucher in cents, to the last cent",
+      "input": [[{"cents": 100, "qty": 1}, {"cents": 100, "qty": 1}, {"cents": 100, "qty": 1}], "US", "normal", {"cents": 100}, 0],
+      "output": {"lines": [66, 67, 67], "discount": 100, "shipping": 0, "tax": 0, "total": 200}
+    },
+    {
+      "name": "a voucher worth more than the basket pays no money out",
+      "input": [[{"cents": 300, "qty": 1}], "SG", "normal", {"cents": 500}, 1290],
+      "output": {"lines": [0], "discount": 300, "shipping": 1290, "tax": 107, "total": 1290}
+    },
+    {
+      "name": "a voucher needs its minimum after the other discount",
+      "input": [[{"cents": 310, "qty": 10}], "US", "normal", {"cents": 500, "min": 3000}, 0],
+      "output": {"lines": [2945], "discount": 155, "shipping": 0, "tax": 0, "total": 2945}
+    },
+    {
+      "name": "staff pay less, and a voucher does not come on top",
+      "input": [[{"cents": 4200, "qty": 1}], "US", "staff", {"percent": 50}, 1490],
+      "output": {"lines": [3360], "discount": 840, "shipping": 1490, "tax": 0, "total": 4850}
+    },
+    {
+      "name": "a country without a tax rate is a mistake of ours",
+      "input": [[{"cents": 100, "qty": 1}], "XX", "normal", null, 0],
+      "raises": {"type": "KeyError", "match": "XX"}
+    }
+  ]
+}

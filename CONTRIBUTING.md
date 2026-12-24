@@ -23,6 +23,6 @@ If you changed `terraform/`, also run the Terraform line in the [README](README.
 - **A test shows one thing about mockkit or one risk of the service.** Say which in its name.
 - **Test the outcome, not the calls**: what is stored, sent or shipped.
 - **A new AWS call needs a permission** in `terraform/`, and the permission tests must see it.
-- **A recipe is complete in its folder**: `app.py`, `role.json`, `test_<name>.py`, `mocks`. It shares only
+- **A recipe is complete in its folder**: `app.py` (and its other files), `role.json`, `test_<name>.py`, `mocks`. It shares only
   `recipes/conftest.py`, and it needs a row in [recipes/README.md](recipes/README.md).
 - **An expected failure stays strict.** `xfail` tests describe known gaps; when one starts to pass, remove the mark.

@@ -1,0 +1,28 @@
+{
+  "description": "Three products.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "PRODUCTS_TABLE": "products"
+  },
+  "resources": {
+    "tables": {
+      "products": [
+        {
+          "pk": "kettle",
+          "cents": 4200,
+          "grams": 1200
+        },
+        {
+          "pk": "mug",
+          "cents": 700,
+          "grams": 300
+        },
+        {
+          "pk": "teapot",
+          "cents": 1900,
+          "grams": 800
+        }
+      ]
+    }
+  }
+}

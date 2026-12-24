@@ -1,0 +1,27 @@
+{
+  "description": "Five kettles, twenty mugs and one teapot.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "STOCK_TABLE": "stock",
+    "RESERVATIONS_TABLE": "reservations"
+  },
+  "resources": {
+    "tables": {
+      "stock": [
+        {
+          "pk": "kettle",
+          "qty": 5
+        },
+        {
+          "pk": "mug",
+          "qty": 20
+        },
+        {
+          "pk": "teapot",
+          "qty": 1
+        }
+      ],
+      "reservations": []
+    }
+  }
+}

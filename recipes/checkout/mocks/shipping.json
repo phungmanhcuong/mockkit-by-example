@@ -1,0 +1,6 @@
+{
+  "description": "The address of the carrier. What it answers is up to the test.",
+  "env": {
+    "CARRIER_URL": "{url}/carrier"
+  }
+}
