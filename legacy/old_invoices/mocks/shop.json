@@ -1,0 +1,15 @@
+{
+  "description": "Three customers, no invoices. The bank takes every charge, unless a test says something else before.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "INVOICES_TABLE": "invoices"},
+  "resources": {
+    "tables": {
+      "invoices": [],
+      "customers": [
+        {"pk": "ann", "name": "Ann", "country": "US"},
+        {"pk": "udo", "name": "Udo", "country": "DE"},
+        {"pk": "vera", "name": "Vera", "country": "US", "vip": true}
+      ]
+    },
+    "buckets": {"reports": {}}
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "description": "One card with 50.00. All tests that need a table build on this file.",
+  "env": {"AWS_DEFAULT_REGION": "us-east-1", "CARDS_TABLE": "cards", "SHOP_URL": "{url}"},
+  "resources": {"tables": {"cards": [{"pk": "c-1", "cents": 5000, "until": "2027-06-30"}]}}
+}

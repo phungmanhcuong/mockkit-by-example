@@ -1,0 +1,15 @@
+{
+  "call": "old_invoices.fees:late_fee",
+  "cases": [
+    {"name": "a week is free", "input": {"args": [100, 7], "kwargs": {"vip": false, "country": "US"}}, "output": 0},
+    {"name": "from the 8th day on", "input": {"args": [100, 8], "kwargs": {"vip": false, "country": "US"}}, "output": 5},
+    {"name": "until the 30th day", "input": {"args": [100, 30], "kwargs": {"vip": false, "country": "US"}}, "output": 5},
+    {"name": "from the 31st day on 5 %, 10 at least", "input": {"args": [100, 31], "kwargs": {"vip": false, "country": "US"}}, "output": 10},
+    {"name": "5 % of a large one", "input": {"args": [1000, 60], "kwargs": {"vip": false, "country": "US"}}, "output": 50.0},
+    {"name": "from the 61st day on 10 %, 25 at least", "input": {"args": [100, 61], "kwargs": {"vip": false, "country": "US"}}, "output": 25},
+    {"name": "10 % of a large one", "input": {"args": [1000, 61], "kwargs": {"vip": false, "country": "US"}}, "output": 100.0},
+    {"name": "40 at most in Germany", "input": {"args": [1000, 61], "kwargs": {"vip": false, "country": "DE"}}, "output": 40},
+    {"name": "a VIP has a month", "input": {"args": [1000, 30], "kwargs": {"vip": true, "country": "US"}}, "output": 0},
+    {"name": "a VIP after a month", "input": {"args": [1000, 90], "kwargs": {"vip": true, "country": "US"}}, "output": 5}
+  ]
+}

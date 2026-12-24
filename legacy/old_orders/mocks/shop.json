@@ -1,0 +1,5 @@
+{
+  "description": "The database and the rates. The addresses stand in the code; hosts= on the marker leads them here.",
+  "http": [{"path": "/latest", "json": {"USD": 1.1}}],
+  "mysql_server": {"users": {"shop": {"password": "shop"}}}
+}

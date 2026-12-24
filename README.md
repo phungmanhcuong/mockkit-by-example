@@ -1,10 +1,12 @@
 # mockkit by example
 
-935 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
+1,034 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
 an AWS account and without a network. New here? Start with
 `tests/quoting/test_1_one_function.py`, then `test_a_starts_b_starts_c` in `tests/test_chain.py`. Looking for a hard
 Lambda function like yours? [recipes](recipes/README.md) has fourteen, each in a folder of its own.
 Is your function split into many files? See [One function in many files](recipes/README.md#one-function-in-many-files).
+**Old code without tests?** [legacy](legacy/README.md) says where to begin. **New code?** [blueprint](blueprint/README.md) shows
+a structure that is easy to test, and which test goes where.
 
 The project is a small order service: an HTTP API takes orders, and a chain of functions ships, announces, invoices and
 mails them. A second flow takes goods back and refunds them. A third one makes price quotes, with functions that call
@@ -37,6 +39,8 @@ flowchart LR
 | `src/returns` | Eleven Lambda handlers of the return flow, its rules (`rules.py`) and the payment provider's API (`payment.py`) |
 | `src/quotes` | Five small Lambda handlers that call each other, and how they do it (`call.py`) |
 | `tests` | The tests; `tests/mocks` has one JSON file per test with what AWS and the carrier answer. `tests/returning` has those of the return flow, `tests/quoting` those of the quotes |
+| `legacy` | Three messy programs, tested without changing them, and one of them cleaned |
+| `blueprint` | A small function with an ideal structure, and a test file for each part |
 | `recipes` | Fourteen hard Lambda functions on their own: one in many files, a model with tools, a MySQL transaction, and more |
 | `terraform` | All AWS resources; `terraform/policies` has the IAM policy of each function |
 | `.gitlab-ci.yml` | Checks on every merge request; plan and deploy only after you set them up |
@@ -197,6 +201,8 @@ Step Functions but runs no workflow. It is a small imitation of the states we us
 | An outside system: wrong answers, redirects, lost answers, HTTPS | `test_external.py` |
 | Several functions at the same moment, with a race that happens every time | `test_concurrent.py` |
 | A MySQL server that breaks in the middle of a transaction | `recipes/accounts` |
+| **Where to test old code** (`mockkit scan`), addresses written into the code (`hosts=`) | [legacy](legacy/README.md) |
+| Which test goes where, and code that makes it easy | [blueprint](blueprint/README.md) |
 | **Mock files in Jsonnet**: loops, functions, one file for many tests | `test_jsonnet.py`, `recipes/reminders` ([when it helps](recipes/README.md#mock-files-in-jsonnet)) |
 | Mock files put together from smaller ones (`include`) | `recipes/checkout/mocks/shop.json` |
 | OpenSearch: `_bulk`, errors of single documents, signatures | `recipes/search` |
