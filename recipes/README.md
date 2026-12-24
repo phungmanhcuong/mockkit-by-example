@@ -86,13 +86,14 @@ similar data:
 | File | What it saves |
 |---|---|
 | [`mocks/shop.jsonnet`](reminders/mocks/shop.jsonnet) | One file for 18 tests. Each says what is different: `values={"days": 14, "language": "de"}` |
-| [`mocks/many.jsonnet`](reminders/mocks/many.jsonnet) | 120 invoices as the content of a table and as three pages: a few lines that become 2,070 lines of JSON |
+| [`mocks/many.jsonnet`](reminders/mocks/many.jsonnet) | 120 invoices as the content of a table and as three pages: 50 lines with the library, instead of 354 lines of compact JSON |
 | [`mocks/shop.libsonnet`](reminders/mocks/shop.libsonnet) | The functions both use, such as `invoice(...)` and `pages(...)` |
 | [`letters.cases.jsonnet`](reminders/letters.cases.jsonnet) | The day before, on and after each limit. A new letter is one more line |
 
 See what a file becomes: `uv run mockkit render recipes/reminders/mocks/shop.jsonnet --value days=14`
 
-**When plain JSON is better:** the file is short and one test uses it. JSON has nothing to learn, and `--mockkit-fill`
+**When plain JSON is better:** the file is short and one test uses it. With its library, Jsonnet is smaller only from
+about the fourth variant of a file on. JSON has nothing to learn, and `--mockkit-fill`
 and `--mockkit-record` write it for you; they do not write Jsonnet. That is why the other recipes use JSON.
 
 ## How they work
