@@ -9,7 +9,7 @@ dependencies = ["boto3>=1.40", "urllib3>=2"]
 [dependency-groups]
 dev = [
     "cryptography>=45",  # recipes/login; as pymysql below
-    "mockkit[moto,jsonnet] @ git+https://github.com/phungmanhcuong/mockkit@df5b4c68016a96d48c811f32ce8f4ddf9618df4a",
+    "mockkit[moto,jsonnet] @ git+https://github.com/phungmanhcuong/mockkit@101283781782d92c3aab21d6a282cbf5da19023e",
     "mypy>=1.18",
     "pymysql>=1.1",  # recipes/accounts; on Lambda it goes into the package or a layer
     "pytest>=9",
