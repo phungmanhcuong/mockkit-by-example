@@ -47,12 +47,12 @@ flowchart LR
 
 ## Your first Lambda test
 
-A handler is a plain Python function. The test says what AWS answers, calls the handler, and looks at the result:
+A handler is a plain Python function. The test sets the environment variables that Terraform sets on AWS (`env`), says what
+AWS answers, calls the handler, and looks at the result:
 
 ```python
-def test_the_same_answer_in_one_line(mockkit, monkeypatch):
-    monkeypatch.setenv("PRICES_TABLE", "prices")
-
+@pytest.mark.mockkit(env={"PRICES_TABLE": "prices"})
+def test_the_same_answer_in_one_line(mockkit):
     # what the function must ask DynamoDB, and what DynamoDB answers
     question = {"TableName": "prices", "Key": {"pk": "kettle"}}
     mockkit.stub("dynamodb.GetItem", question, {"Item": {"cents": 4200}})
