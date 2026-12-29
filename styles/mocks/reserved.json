@@ -1,0 +1,23 @@
+{
+  "description": "Two kettles are taken, and the packing team is told.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "STOCK_TABLE": "stock",
+    "PACKING_QUEUE": "https://sqs.us-east-1.amazonaws.com/123456789012/packing"
+  },
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "UpdateItem",
+      "plain": true,
+      "match": {"TableName": "stock", "Key": {"sku": "kettle"}, "ExpressionAttributeValues": {":by": -2}},
+      "response": {}
+    },
+    {
+      "service": "sqs",
+      "operation": "SendMessage",
+      "match": {"MessageBody": {"$json": {"sku": "kettle", "qty": 2}}},
+      "response": {"MessageId": "m-1"}
+    }
+  ]
+}

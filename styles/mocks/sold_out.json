@@ -1,0 +1,15 @@
+{
+  "description": "DynamoDB refuses the write. There is no answer for a message: sending one would fail the test.",
+  "env": {
+    "AWS_DEFAULT_REGION": "us-east-1",
+    "STOCK_TABLE": "stock",
+    "PACKING_QUEUE": "https://sqs.us-east-1.amazonaws.com/123456789012/packing"
+  },
+  "aws": [
+    {
+      "service": "dynamodb",
+      "operation": "UpdateItem",
+      "error": {"code": "ConditionalCheckFailedException", "message": "The conditional request failed"}
+    }
+  ]
+}
