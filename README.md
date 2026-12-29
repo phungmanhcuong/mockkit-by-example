@@ -1,7 +1,7 @@
 # mockkit by example
 
-1,034 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
-an AWS account and without a network. New here? Start with
+1,036 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
+an AWS account and without a network. New here? Start with [your first Lambda test](#your-first-lambda-test) and
 `tests/quoting/test_1_one_function.py`, then `test_a_starts_b_starts_c` in `tests/test_chain.py`. Looking for a hard
 Lambda function like yours? [recipes](recipes/README.md) has fourteen, each in a folder of its own.
 Is your function split into many files? See [One function in many files](recipes/README.md#one-function-in-many-files).
@@ -38,12 +38,54 @@ flowchart LR
 | `src/orders` | Six Lambda handlers (`api`, `worker`, `announce`, `invoice`, `mail`, `report`), the table (`store.py`), the carrier's API (`carrier.py`) |
 | `src/returns` | Eleven Lambda handlers of the return flow, its rules (`rules.py`) and the payment provider's API (`payment.py`) |
 | `src/quotes` | Five small Lambda handlers that call each other, and how they do it (`call.py`) |
-| `tests` | The tests; `tests/mocks` has one JSON file per test with what AWS and the carrier answer. `tests/returning` has those of the return flow, `tests/quoting` those of the quotes |
+| `tests` | The tests; `tests/mocks` has JSON files with what AWS and the carrier answer; a short answer stands in the test itself. `tests/returning` has those of the return flow, `tests/quoting` those of the quotes |
 | `legacy` | Three messy programs, tested without changing them, and one of them cleaned |
 | `blueprint` | A small function with an ideal structure, and a test file for each part |
 | `recipes` | Fourteen hard Lambda functions on their own: one in many files, a model with tools, a MySQL transaction, and more |
 | `terraform` | All AWS resources; `terraform/policies` has the IAM policy of each function |
 | `.gitlab-ci.yml` | Checks on every merge request; plan and deploy only after you set them up |
+
+## Your first Lambda test
+
+A handler is a plain Python function. The test says what AWS answers, calls the handler, and looks at the result:
+
+```python
+def test_the_same_answer_in_one_line(mockkit, monkeypatch):
+    monkeypatch.setenv("PRICES_TABLE", "prices")
+
+    # what the function must ask DynamoDB, and what DynamoDB answers
+    question = {"TableName": "prices", "Key": {"pk": "kettle"}}
+    mockkit.stub("dynamodb.GetItem", question, {"Item": {"cents": 4200}})
+
+    # the Lambda function runs here
+    assert mockkit.invoke(discount.handler, ONE_KETTLE) == {"net_cents": [4200]}
+```
+
+```mermaid
+flowchart LR
+  T[test] -->|"mockkit.invoke(handler, event)"| H["discount.handler(event, context)"]
+  H -->|boto3: GetItem| M{{mockkit}}
+  M -->|the answer of the stub| H
+  H -->|what it returns| T
+```
+
+`mockkit.invoke` makes the `context` and calls the handler as Lambda does. Many tests here hide that line in a small helper:
+`run("discount", event)`, or `story.when("Ann orders", mockkit.invoke, api.handler, event)`, which calls it for you.
+
+**When the function has a bug**, the test shows what it sent. Here it asks for `KETTLE`:
+
+```text
+E     test_1_one_function.py:66: stub dynamodb.GetItem: match.Key.pk.S: stub wants 'kettle', request has 'KETTLE'
+------------------------------ mockkit: what was sent ------------------------------
+#1 dynamodb.GetItem {"TableName": "prices", "Key": {"pk": "KETTLE"}}
+   no stub answered
+```
+
+| Where the answer of AWS stands | Good for | Example |
+|---|---|---|
+| In the test: `mockkit.stub(...)` | A short answer of one test | `test_the_same_answer_in_one_line` |
+| In a JSON file: `@pytest.mark.mockkit("mocks/one_price.json")` | Long answers, answers for many tests, tables and queues | `test_one_answer_of_aws_written_down`, the same test |
+| In a table that works: `resources` in the JSON file | A function that writes and reads again | `test_a_table_with_items` |
 
 ## Run the checks
 
@@ -104,7 +146,7 @@ The files in `tests/quoting` go from easy to hard:
 
 | File | Shows |
 |---|---|
-| `test_1_one_function.py` | One handler alone: event, context, environment, an error, a table, what stays in memory between two calls |
+| `test_1_one_function.py` | One handler alone: event, context, environment, an error, one answer in the test or in a file, a table, what stays in memory between two calls |
 | `test_2_calls_and_waits.py` | A asks B: the real B or an answer written down; B fails and the call still says 200; B is busy, breaks, or answers something else; four calls at the same time |
 | `test_3_does_not_wait.py` | A -> B -> C without waiting: the tries after one and two minutes, the note after the last one, an event twice or too late |
 | `test_4_limits.py` | 6 MB and 1 MB, a function that stops before its time is up and calls itself with the rest, and why that must end |
@@ -187,6 +229,8 @@ Step Functions but runs no workflow. It is a small imitation of the states we us
 
 | To see | Read |
 |---|---|
+| **One answer of AWS in one line** (`mockkit.stub`), errors too | `tests/quoting/test_1_one_function.py`, `tests/returning/test_returns_services.py` |
+| A rule instead of a value: a function in `match` | `test_a_function_says_which_question_fits` |
 | Tables, queues and buckets set up and checked in JSON | `test_api.py` and `mocks/test_api` |
 | **The IAM policies Terraform deploys, tested** | `roles.py`, used by most tests |
 | One permission taken away (`deny`) | `test_retries.py` |
@@ -210,6 +254,9 @@ Step Functions but runs no workflow. It is a small imitation of the states we us
 | A FIFO queue | `recipes/moves` |
 
 Three tests are marked `xfail`: they show two known bugs of the worker, an empty label and a changed token.
+
+A run of all tests also fails when a request is looked at by no test: a wrong one would pass them all. That is how the
+missing check in `recipes/athena` was found, that the results belong to the query that was started.
 
 To add a test, write the call and the assertion, then let mockkit write the stubs:
 `uv run pytest --mockkit-fill -k your_test`, and fill in the answers.
