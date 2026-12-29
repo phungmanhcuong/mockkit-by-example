@@ -7,7 +7,7 @@ import pytest
 import returns_roles
 from botocore.exceptions import ClientError
 from mockkit import sources
-from returns_world import ID
+from returns_world import ID, cancelled
 
 from returns import decide, figures, partner, restock, scan, tell
 
@@ -38,9 +38,10 @@ def test_the_same_upload_twice_is_one_job(mockkit, textract):
         assert job["DocumentLocation"]["S3Object"]["Name"] == f"receipts/{ID}.pdf"
 
 
-@as_role("scan", "mocks/textract_busy.json")
+@as_role("scan")
 def test_too_many_jobs_are_tried_again_by_lambda(mockkit):
     """The error leaves the function, so Lambda's own retries bring the event back."""
+    mockkit.stub("textract.StartDocumentTextDetection", error="LimitExceededException")
     with pytest.raises(ClientError, match="LimitExceededException"):
         mockkit.invoke(scan.handler, upload())
 
@@ -143,15 +144,18 @@ def test_credentials_that_end_soon_are_replaced(mockkit, partner_role):
     assert partner_role["count"] == 2
 
 
-@as_role("partner", "mocks/session_ended.json")
+@as_role("partner")
 def test_a_session_that_ended_early_is_replaced_at_once(mockkit, partner_role):
     """By the clock it is still valid, but the partner has revoked it. The message need not come again."""
+    ended = {"code": "ExpiredToken", "message": "The provided token has expired.", "unmodeled": True}
+    mockkit.stub("s3.PutObject", error=ended, times=5)  # boto3 tries five times by itself
     assert handed_over(mockkit, "a") == []
     assert partner_role["count"] == 2
 
 
-@as_role("partner", "mocks/partner_says_no.json")
+@as_role("partner")
 def test_when_the_partner_takes_the_role_away_the_messages_wait(mockkit):
+    mockkit.stub("sts.AssumeRole", error={"code": "AccessDenied", "status": 403, "unmodeled": True})
     assert handed_over(mockkit, "a", "b") == [{"itemIdentifier": "m-0"}, {"itemIdentifier": "m-1"}]
 
 
@@ -201,9 +205,10 @@ def test_a_bad_record_is_left_out(mockkit, caplog, bad):
     assert "is left out" in caplog.text
 
 
-@as_role("figures", "mocks/figures_busy.json")
+@as_role("figures")
 def test_when_dynamodb_refuses_the_batch_stops_there(mockkit):
     """This may pass. What came before it is counted; it and all behind it come again, in their order."""
+    mockkit.stub("dynamodb.TransactWriteItems", error=cancelled("None", "TransactionConflict"), times=1)
     batch = [returned(1), returned(2), returned(3)]
     assert count(mockkit, *batch) == [0]
     assert count(mockkit, *batch) == []
@@ -271,9 +276,10 @@ def test_if_one_half_fails_the_other_is_not_written(mockkit, claims, claim, sku,
     assert (stock(), claims()) == (5, before)
 
 
-@as_role("restock", "mocks/answer_lost.json")
+@as_role("restock")
 def test_an_answer_that_was_lost_does_not_count_twice(mockkit, claims):
-    """boto3 sends the same request again after a broken connection, with the same token."""
+    """boto3 sends the same request again after an error on AWS's side, with the same token."""
+    mockkit.stub("dynamodb.TransactWriteItems", error={"code": "InternalServerError", "status": 500}, times=1)
     claims(status="REFUNDING", attempt=1)
     mockkit.invoke(restock.handler, JOB)
     tries = mockkit.verify("dynamodb.TransactWriteItems", times=2)

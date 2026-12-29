@@ -57,8 +57,7 @@ def refuses(mockkit):
 
     def stub(name, code, status, times):
         error = {"code": code, "status": status, "message": "no"}
-        entry = {"service": "lambda", "operation": "Invoke", "match": {"FunctionName": name}}
-        mockkit.load_doc({"aws": [{**entry, "error": error, "times": times}]})
+        mockkit.stub("lambda.Invoke", {"FunctionName": name}, error=error, times=times)
 
     return stub
 

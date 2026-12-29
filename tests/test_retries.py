@@ -17,8 +17,9 @@ def test_two_throttled_writes_are_no_error(mockkit):
     assert tries[-1].waited > 0  # the seconds boto3 would have slept
 
 
-@pytest.mark.mockkit("mocks/retries/always_throttled.json")
+@pytest.mark.mockkit(env={"ORDERS_TABLE": "orders"})
 def test_a_write_that_is_always_throttled_fails_loudly(mockkit):
+    mockkit.stub("dynamodb.PutItem", error="ProvisionedThroughputExceededException")
     with pytest.raises(ClientError, match="ProvisionedThroughputExceededException"):
         store.create(store.Order("o-1", "kettle", 2))
 

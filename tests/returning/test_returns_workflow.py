@@ -6,7 +6,7 @@ import boto3
 import pytest
 import returns_roles
 from botocore.exceptions import ClientError
-from returns_world import ID
+from returns_world import ID, cancelled
 
 from returns import payment, restock, store
 
@@ -106,7 +106,7 @@ def test_the_provider_is_down_for_a_while(machine, workflow, refunds, mockkit):
 
 def test_somebody_else_writes_the_stock(mockkit, machine, workflow, refunds):
     refunds(PAID)
-    mockkit.load("mocks/stock_busy_twice.json")
+    mockkit.stub("dynamodb.TransactWriteItems", error=cancelled("TransactionConflict", "None"), times=2)
     machine.run()
     assert (workflow.status, workflow.waits, pieces()) == ("SUCCEEDED", [1, 2], 6)
 

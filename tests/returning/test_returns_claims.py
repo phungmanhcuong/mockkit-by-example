@@ -106,7 +106,10 @@ def test_nothing_else_can_be_approved(mockkit, claims, status, answer):
 def test_a_start_that_failed_is_repaired_by_the_next_click(mockkit, claims):
     """The claim is approved, then Step Functions is down. The next click starts what the first could not."""
     claims(status="REVIEW", refund_cents=4200, reasons=[])
-    mockkit.load("mocks/workflow_down_once.json")
+    mockkit.stub("stepfunctions.StartExecution", error="StateMachineDoesNotExist", times=1)
+    execution = "arn:aws:states:us-east-1:123456789012:execution:refund:x"
+    answer = {"executionArn": execution, "startDate": "2026-12-23T00:00:00Z"}
+    mockkit.stub("stepfunctions.StartExecution", response=answer, times=1)
     with pytest.raises(Exception, match="StateMachineDoesNotExist"):
         approve(mockkit)
     assert claims()["status"] == "APPROVED"

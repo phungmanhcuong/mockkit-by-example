@@ -131,6 +131,6 @@ def test_somebody_else_writes_at_this_moment(order, mockkit):
         "message": "...",
         "extra": {"CancellationReasons": reasons},
     }
-    mockkit.load_doc({"aws": [{"service": "dynamodb", "operation": "TransactWriteItems", "error": error}]})
+    mockkit.stub("dynamodb.TransactWriteItems", error=error)
     with pytest.raises(stock.Unavailable):
         stock.reserve(order())

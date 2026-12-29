@@ -6,6 +6,7 @@ import boto3
 import pytest
 
 pytestmark = pytest.mark.mockkit("mocks/room.json", weather="calm")
+POST = "apigatewaymanagementapi.PostToConnection"
 
 
 def event(route, connection="c-ann", body=None, query=None):
@@ -40,10 +41,7 @@ def gateway(mockkit):
             *((g, "GoneException") for g in gone),
             *((b, "ForbiddenException") for b in broken),
         ]:
-            error = {"code": code, "message": code}
-            match = {"ConnectionId": name}
-            entry = {"service": "apigatewaymanagementapi", "operation": "PostToConnection", "match": match}
-            mockkit.load_doc({"aws": [{**entry, "error": error}]})
+            mockkit.stub(POST, {"ConnectionId": name}, error=code)
 
         def post(request):
             data = request["Data"]
@@ -52,7 +50,7 @@ def gateway(mockkit):
             )
             return {}
 
-        mockkit.answer("apigatewaymanagementapi.PostToConnection", post, lenient=True)
+        mockkit.answer(POST, post, lenient=True)  # for all others: a stub is asked first
         return inbox
 
     return start
@@ -88,10 +86,7 @@ def test_one_cannot_be_reached_for_another_reason(say, gateway, mockkit, capsys)
 
 
 def test_api_gateway_is_busy_for_a_moment(say, gateway, mockkit):
-    entry = {"service": "apigatewaymanagementapi", "operation": "PostToConnection", "times": 1}
-    mockkit.load_doc(
-        {"aws": [{**entry, "error": {"code": "LimitExceededException", "message": "slow down"}}]}
-    )
+    mockkit.stub(POST, error="LimitExceededException", times=1)
     inbox = gateway()
     say("Tea is ready")
     assert set(inbox) == {"c-bob", "c-cem"}

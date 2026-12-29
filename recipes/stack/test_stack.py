@@ -97,9 +97,7 @@ def test_the_bucket_is_gone_already(cloudformation):
 def test_some_files_cannot_be_deleted(cloudformation, files, mockkit):
     """S3 answers 200 and lists them. Who does not look says SUCCESS, and the bucket is not empty."""
     errors = [{"Key": "a.txt", "Code": "AccessDenied", "Message": "locked"}]
-    mockkit.load_doc(
-        {"aws": [{"service": "s3", "operation": "DeleteObjects", "response": {"Errors": errors}}]}
-    )
+    mockkit.stub("s3.DeleteObjects", response={"Errors": errors})
     ((status, _, reason),) = cloudformation("Delete", MINE)
     assert (status, reason) == ("FAILED", "RuntimeError: 1 files stay, the first is a.txt: AccessDenied")
 
@@ -157,7 +155,7 @@ def test_nobody_takes_the_answer(cloudformation):
 def test_a_long_reason_is_cut(cloudformation, mockkit):
     """An answer over 4096 bytes is ignored."""
     error = {"code": "AccessDenied", "message": "x" * 9_000}
-    mockkit.load_doc({"aws": [{"service": "s3", "operation": "HeadBucket", "error": error}]})
+    mockkit.stub("s3.HeadBucket", error=error)
     cloudformation("Create")
     assert len(json.dumps(mockkit.http.calls[0]["json"])) < 4_096
 

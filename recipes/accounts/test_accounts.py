@@ -125,8 +125,7 @@ def test_the_connection_died_while_nobody_called(send, mockkit, committed):
 def test_the_password_was_changed(send, mockkit):
     """The function still knows the old one. It asks for the secret again, once."""
     old = {"SecretString": json.dumps({"username": "bank", "password": "old"})}
-    stub = {"service": "secretsmanager", "operation": "GetSecretValue", "response": old, "times": 1}
-    mockkit.load_doc({"aws": [stub]})
+    mockkit.stub("secretsmanager.GetSecretValue", response=old, times=1)
     assert send().status == 200
     mockkit.verify("secretsmanager.GetSecretValue", times=2)
 

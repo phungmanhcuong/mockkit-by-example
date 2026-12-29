@@ -129,8 +129,7 @@ def test_the_same_event_twice(run, mockkit, pages, athena):
     athena("SUCCEEDED")
     pages([HEADER])
     run({"month": "2026-11"})
-    start = {"service": "athena", "operation": "StartQueryExecution", "response": {"QueryExecutionId": "q-1"}}
-    mockkit.load_doc({"aws": [start]})
+    mockkit.stub("athena.StartQueryExecution", response={"QueryExecutionId": "q-1"})
     run({"month": "2026-11"})
     first, second = mockkit.verify("athena.StartQueryExecution", times=2)
     assert first.request == second.request

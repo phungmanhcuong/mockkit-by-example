@@ -91,14 +91,7 @@ def test_dynamodb_takes_only_some(run, upload, rest, mockkit):
     """The answer is a 200, and two items are not written. Who does not look loses them."""
     left = [{"PutRequest": {"Item": {"pk": f"s-000{n}", "name": "Kettle", "cents": 100}}} for n in (3, 4)]
     answer = {"UnprocessedItems": {"prices": left}}
-    entry = {
-        "service": "dynamodb",
-        "operation": "BatchWriteItem",
-        "plain": True,
-        "response": answer,
-        "times": 1,
-    }
-    mockkit.load_doc({"aws": [entry]})
+    mockkit.stub("dynamodb.BatchWriteItem", response=answer, times=1)
     run(rest(upload(rows(5))))
     assert [i["pk"] for i in mockkit.items("prices")] == ["s-0003", "s-0004"]  # what the second call wrote
 

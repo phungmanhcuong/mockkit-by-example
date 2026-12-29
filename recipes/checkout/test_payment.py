@@ -11,9 +11,8 @@ CHARGES, REFUNDS = "POST /pay/charges", "POST /pay/refunds"
 @pytest.fixture(autouse=True)
 def keys(mockkit):
     """The key store gives `key-1`, and from the second time on `key-2`."""
-    stub = {"service": "ssm", "operation": "GetParameter"}
-    first, then = ({"response": {"Parameter": {"Value": f"key-{n}"}}, "lenient": True} for n in (1, 2))
-    mockkit.load_doc({"aws": [{**stub, **first, "times": 1}, {**stub, **then}]})
+    mockkit.stub("ssm.GetParameter", response={"Parameter": {"Value": "key-1"}}, times=1, lenient=True)
+    mockkit.stub("ssm.GetParameter", response={"Parameter": {"Value": "key-2"}}, lenient=True)
 
 
 def test_a_charge(says, order, mockkit):
