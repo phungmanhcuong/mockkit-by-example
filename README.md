@@ -1,11 +1,11 @@
 # mockkit by example
 
-1,036 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
+1,062 tests that show how to use [mockkit](https://github.com/phungmanhcuong/mockkit) on a realistic AWS project, without
 an AWS account and without a network. New here? Start with [your first Lambda test](#your-first-lambda-test) and
 `tests/quoting/test_1_one_function.py`, then `test_a_starts_b_starts_c` in `tests/test_chain.py`. Looking for a hard
 Lambda function like yours? [recipes](recipes/README.md) has fourteen, each in a folder of its own.
 Is your function split into many files? See [One function in many files](recipes/README.md#one-function-in-many-files).
-**Old code without tests?** [legacy](legacy/README.md) says where to begin. **New code?** [blueprint](blueprint/README.md) shows
+**Which style of test?** [styles](styles/README.md) tests one function in five ways. **Old code without tests?** [legacy](legacy/README.md) says where to begin. **New code?** [blueprint](blueprint/README.md) shows
 a structure that is easy to test, and which test goes where.
 
 The project is a small order service: an HTTP API takes orders, and a chain of functions ships, announces, invoices and
@@ -39,6 +39,7 @@ flowchart LR
 | `src/returns` | Eleven Lambda handlers of the return flow, its rules (`rules.py`) and the payment provider's API (`payment.py`) |
 | `src/quotes` | Five small Lambda handlers that call each other, and how they do it (`call.py`) |
 | `tests` | The tests; `tests/mocks` has JSON files with what AWS and the carrier answer; a short answer stands in the test itself. `tests/returning` has those of the return flow, `tests/quoting` those of the quotes |
+| `styles` | One small function tested in five styles: stub, JSON, Jsonnet, Given/When/Then, cases without Python |
 | `legacy` | Three messy programs, tested without changing them, and one of them cleaned |
 | `blueprint` | A small function with an ideal structure, and a test file for each part |
 | `recipes` | Fourteen hard Lambda functions on their own: one in many files, a model with tools, a MySQL transaction, and more |
@@ -247,7 +248,9 @@ Step Functions but runs no workflow. It is a small imitation of the states we us
 | A MySQL server that breaks in the middle of a transaction | `recipes/accounts` |
 | **Where to test old code** (`mockkit scan`), addresses written into the code (`hosts=`) | [legacy](legacy/README.md) |
 | Which test goes where, and code that makes it easy | [blueprint](blueprint/README.md) |
-| **Mock files in Jsonnet**: loops, functions, one file for many tests | `test_jsonnet.py`, `recipes/reminders` ([when it helps](recipes/README.md#mock-files-in-jsonnet)) |
+| **The same test in five styles**, and which mistakes each of them notices | [styles](styles/README.md) |
+| **Given, When, Then** for one large function | `recipes/checkout/test_story.py` |
+| **Mock files in Jsonnet**: loops, functions, one file for many tests | `styles/test_3_jsonnet.py`, `test_jsonnet.py`, `recipes/reminders` ([when it helps](recipes/README.md#mock-files-in-jsonnet)) |
 | Mock files put together from smaller ones (`include`) | `recipes/checkout/mocks/shop.json` |
 | OpenSearch: `_bulk`, errors of single documents, signatures | `recipes/search` |
 | The clock of the test for the code, too (`mockkit.clock.frozen`) | `recipes/seats`, `recipes/login` |

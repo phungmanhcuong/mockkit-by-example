@@ -94,7 +94,7 @@ See what a file becomes: `uv run mockkit render recipes/reminders/mocks/shop.jso
 
 **When plain JSON is better:** the file is short and one test uses it. With its library, Jsonnet is smaller only from
 about the fourth variant of a file on. JSON has nothing to learn, and `--mockkit-fill`
-and `--mockkit-record` write it for you; they do not write Jsonnet. That is why the other recipes use JSON.
+and `--mockkit-record` write it for you; they do not write Jsonnet. That is why the other recipes use JSON. To see JSON and Jsonnet side by side: [styles](../styles/README.md).
 
 ## How they work
 
