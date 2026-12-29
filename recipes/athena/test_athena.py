@@ -48,7 +48,7 @@ def athena(mockkit):
 def pages(mockkit):
     """`pages(rows, rows)`: the result in pages. Page 2 is only for who sends the token of page 1."""
 
-    def results(*parts):
+    def results(*parts, name="q-1"):
         doc = []
         for n, part in enumerate(parts):
             lines = [{"Data": [{} if c is None else {"VarCharValue": c} for c in row]} for row in part]
@@ -59,6 +59,7 @@ def pages(mockkit):
                     "service": "athena",
                     "operation": "GetQueryResults",
                     "strict_pages": True,
+                    "match": {"QueryExecutionId": name},
                     "response": response,
                 }
             )
@@ -117,7 +118,7 @@ def test_athena_had_a_bad_moment(run, athena, pages, mockkit):
     """Athena says itself that another try may help. It needs a new token, or it is the failed query again."""
     athena("FAILED", reason="GENERIC_INTERNAL_ERROR", retryable=True)
     athena("SUCCEEDED", name="q-2")
-    pages([HEADER])
+    pages([HEADER], name="q-2")
     run({"month": "2026-11"})
     first, second = mockkit.verify("athena.StartQueryExecution", times=2)
     assert first.request["ClientRequestToken"] != second.request["ClientRequestToken"]
