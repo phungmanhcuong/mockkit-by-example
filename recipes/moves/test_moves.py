@@ -130,8 +130,7 @@ def test_nothing_goes_out_of_a_new_article(batch, stock):
 
 def test_dynamodb_is_down(batch, mockkit):
     """All of the batch comes again. Nothing is lost, and nothing is booked twice."""
-    error = {"code": "InternalServerError", "message": "no"}
-    mockkit.load_doc({"aws": [{"service": "dynamodb", "operation": "UpdateItem", "error": error}]})
+    mockkit.stub("dynamodb.UpdateItem", error="InternalServerError")
     assert batch(("kettle", 1, 5, 9), ("mug", 1, 5, 9)) == ["kettle-1", "mug-1"]  # also at the ninth try
     assert mockkit.messages("refused.fifo") == []
 

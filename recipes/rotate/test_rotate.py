@@ -41,8 +41,8 @@ def partner(mockkit):
 
     def answers(*steps):
         paths = {"GET": "/v1/me", "POST": "/v1/keys"}
-        stubs = [{"method": m, "path": paths[m], "status": status, "times": 1} for m, status in steps]
-        mockkit.load_doc({"http": stubs})
+        for method, status in steps:
+            mockkit.stub(f"{method} {paths[method]}", status=status, times=1)
 
     return answers
 

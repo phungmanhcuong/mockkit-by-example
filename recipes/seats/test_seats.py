@@ -88,20 +88,17 @@ def test_overlapping_wishes(book, mockkit, owners):
     assert len(owners()) == 2
 
 
-def conflict(times):
-    """What DynamoDB answers while another transaction holds one of the items."""
-    reasons = [
-        {"Code": "None"},
-        {"Code": "TransactionConflict", "Message": "Transaction is ongoing for the item"},
-    ]
-    error = {
-        "code": "TransactionCanceledException",
-        "message": "Transaction cancelled, please refer cancellation reasons for specific reasons",
-        "extra": {"CancellationReasons": reasons},
-    }
-    return {
-        "aws": [{"service": "dynamodb", "operation": "TransactWriteItems", "error": error, "times": times}]
-    }
+# What DynamoDB answers while another transaction holds one of the items.
+CONFLICT = {
+    "code": "TransactionCanceledException",
+    "message": "Transaction cancelled, please refer cancellation reasons for specific reasons",
+    "extra": {
+        "CancellationReasons": [
+            {"Code": "None"},
+            {"Code": "TransactionConflict", "Message": "Transaction is ongoing for the item"},
+        ]
+    },
+}
 
 
 @pytest.mark.mockkit(weather="calm")  # it counts calls
@@ -109,7 +106,7 @@ def conflict(times):
 def test_a_conflict_is_no_refusal(book, app, mockkit, monkeypatch, times, status):
     """The seat may still be free, so the function tries again; boto3 does not do that by itself."""
     monkeypatch.setattr(app.time, "sleep", lambda seconds: None)
-    mockkit.load_doc(conflict(times))
+    mockkit.stub("dynamodb.TransactWriteItems", error=CONFLICT, times=times)
     assert book("A1").status == status
 
 

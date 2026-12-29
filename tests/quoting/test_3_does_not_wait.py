@@ -90,9 +90,11 @@ def test_b_fails_three_times_and_leaves_a_note(chain, ask, real, saved, mockkit)
     assert list(saved()) == [answer["id"]]
 
 
-@pytest.mark.mockkit("mocks/audit_is_busy.json", weather="calm")
+@pytest.mark.mockkit("mocks/world.json", weather="calm")
 def test_the_event_is_not_taken(ask, real, saved, mockkit):
     """Now nobody tries again later. The customer gets the price all the same."""
+    busy = {"code": "TooManyRequestsException", "status": 429}
+    mockkit.stub("lambda.Invoke", {"FunctionName": "audit"}, error=busy, times=3)
     real("discount", "tax:live")
     assert ask(("kettle", 1)).status == 200
     mockkit.verify("lambda.Invoke", times=3, match={"FunctionName": "audit"})

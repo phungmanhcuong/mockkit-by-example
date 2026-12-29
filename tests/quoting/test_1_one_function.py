@@ -59,6 +59,24 @@ def test_one_answer_of_aws_written_down(mockkit):
     assert mockkit.invoke(discount.handler, ONE_KETTLE) == {"net_cents": [4200]}
 
 
+@pytest.mark.mockkit(env={"PRICES_TABLE": "prices"})
+def test_the_same_answer_in_one_line(mockkit):
+    """Without a file: what the function must ask, and what AWS answers. Good for a short answer."""
+    question = {"TableName": "prices", "Key": {"pk": "kettle"}}
+    mockkit.stub("dynamodb.GetItem", question, {"Item": {"cents": 4200}})
+    assert mockkit.invoke(discount.handler, ONE_KETTLE) == {"net_cents": [4200]}
+
+
+@pytest.mark.mockkit(env={"PRICES_TABLE": "prices"})
+def test_a_function_says_which_question_fits(mockkit):
+    """A rule instead of a value: one answer for every mug, another one for the kettle."""
+    mockkit.stub("dynamodb.GetItem", {"Key": {"pk": "kettle"}}, {"Item": {"cents": 4200}})
+    any_mug = {"Key": {"pk": lambda sku: sku.startswith("mug-")}}
+    mockkit.stub("dynamodb.GetItem", any_mug, {"Item": {"cents": 100}})
+    basket = {"lines": [{"sku": sku, "qty": 1} for sku in ("mug-red", "kettle", "mug-blue")]}
+    assert mockkit.invoke(discount.handler, basket) == {"net_cents": [100, 4200, 100]}
+
+
 @pytest.mark.mockkit("mocks/world.json")
 @pytest.mark.parametrize(
     ("qty", "cents"), [(1, 4_200), (9, 37_800), (10, 39_900), (49, 195_510), (50, 189_000)]

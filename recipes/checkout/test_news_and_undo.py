@@ -19,12 +19,10 @@ FULL = {"FailedEntryCount": 1, "Entries": [{"ErrorCode": "InternalFailure", "Err
 
 
 @pytest.mark.mockkit("mocks/news.json", weather="calm")
-@pytest.mark.parametrize(
-    "answer", [{"response": FULL}, {"error": {"code": "InternalException", "message": "no"}}]
-)
+@pytest.mark.parametrize("answer", [{"response": FULL}, {"error": "InternalException"}])
 def test_nobody_hears_it(order, mockkit, capsys, answer):
     """The first answer is a 200, with the failure inside. The order stands, and the log tells."""
-    mockkit.load_doc({"aws": [{"service": "events", "operation": "PutEvents", **answer}]})
+    mockkit.stub("events.PutEvents", **answer)
     assert news.tell("OrderPaid", order()) is False
     assert json.loads(capsys.readouterr().out)["not told"] == "OrderPaid"
 

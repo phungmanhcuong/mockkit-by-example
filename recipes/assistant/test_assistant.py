@@ -136,8 +136,7 @@ def test_half_an_answer_is_not_shown(ask, model, app, stop):
 def test_a_busy_model(ask, model, mockkit, times, status):
     """boto3 tries three times in all."""
     error = {"code": "ThrottlingException", "message": "Too many tokens"}
-    stub = {"service": "bedrock-runtime", "operation": "Converse", "error": error, "times": times}
-    mockkit.load_doc({"aws": [stub]})
+    mockkit.stub("bedrock-runtime.Converse", error=error, times=times)
     if status == 200:
         model(says("Hello."))
     assert ask("Hi").status == status

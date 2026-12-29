@@ -149,9 +149,10 @@ def test_a_changed_body_breaks_the_signature(mockkit, claims, kms):
     assert claims()["refund"] == "declined"
 
 
-@pytest.mark.mockkit(WORLD, "mocks/kms_down.json", policy=returns_roles.policy("webhook"))
+@theirs
 def test_when_kms_is_down_the_provider_is_asked_to_call_again(claims, mockkit):
     """Neither trusted nor refused: with a 401 the provider would give up, and the result would be lost."""
+    mockkit.stub("kms.VerifyMac", error="DependencyTimeoutException")
     claims(status="REFUNDING", attempt=1, token="token-1")
     at = int(mockkit.clock.now().timestamp())
     event = sources.http_api(
